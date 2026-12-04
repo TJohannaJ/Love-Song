@@ -3,11 +3,11 @@ import { Fab, Paper, Box } from "@mui/material";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { aiService } from '../../services/aiService';
 import { socialService } from '../../services/socialService'; // <-- A pontos szerviz importálása!
-import { ChatMessage } from "../../intefaces/iChatMessage";
-import { AiChatHeader } from "./aiChatHeader";
-import { AiChatMessageList } from "./aiChatMessageList";
-import { AiChatInput } from "./aiChatInput";
 import { useAiChatHistory } from "../../hooks/useAiChatHistory";
+import {ChatMessage} from "../../interfaces/iChatMessage";
+import {AiChatHeader} from "../../features/aiChat/aiChatHeader";
+import {AiChatMessageList} from "../../features/aiChat/aiChatMessageList";
+import {AiChatInput} from "../../features/aiChat/aiChatInput";
 
 export function AiChatWidget() {
     const [open, setOpen] = useState(false);

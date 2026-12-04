@@ -8,9 +8,9 @@ import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'; // <-- 1. ÚJ IMPORT
 import React from "preact/compat";
 import { useLocation, useNavigate } from "react-router-dom";
-import logo from '../assets/logo.png';
-import { GradientIcon } from "../components/common/gradientIcon";
-import { useColorMode } from '../utils/colorModeContext';
+import logo from '../../assets/logo.png';
+import {useColorMode} from "../../contexts/colorModeContext";
+import {GradientIcon} from "./gradientIcon";
 
 export function MenuItems({ isLoggedIn, expanded = false }: { isLoggedIn: boolean; expanded?: boolean }) {
     const navigate = useNavigate();

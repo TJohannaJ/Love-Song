@@ -6,13 +6,13 @@ import Toolbar from '@mui/material/Toolbar';
 import { Recommendations } from '../../features/recommendation/recommendationsPage';
 import { Header } from './header';
 import { Route, Routes, useLocation } from 'react-router-dom';
-import { useAuth } from '../../features/auth/authContext';
-import { MenuItems } from '../../utils/menuItems';
 import { ProfilePage } from '../../features/profile/profilePage';
 import { ChatPage } from '../../features/chat/chatPage';
 import { LikesPage } from '../../features/likes/likesPage';
 import { AiChatPage } from '../../features/aiChat/aiChatPage';
 import { AiChatWidget } from "../common/aiChatWidget";
+import {useAuth} from "../../contexts/authContext";
+import {MenuItems} from "../common/menuItems";
 
 const drawerWidth = 240;
 const collapsedDrawerWidth = 64;

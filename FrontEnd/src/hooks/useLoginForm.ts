@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
-import { useAuth } from '../features/auth/authContext';
+import {useAuth} from "../contexts/authContext";
 
 export const useLoginForm = () => {
     const { register, handleSubmit, formState: { errors } } = useForm();

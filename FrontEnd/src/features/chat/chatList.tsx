@@ -1,5 +1,5 @@
 import { List, ListItem, ListItemButton, ListItemAvatar, Avatar, ListItemText, Paper, Box, Typography, CircularProgress } from '@mui/material';
-import { Match } from '../../intefaces/iMatch';
+import {Match} from "../../interfaces/iMatch";
 
 interface Props {
     matches: Match[];
@@ -45,11 +45,11 @@ export const ChatList = ({ matches, selectedId, onSelect, loading }: Props) => (
                             >
                                 <ListItemAvatar>
                                     <Avatar
-                                        src={match.picture || '/default-profile.png'} // Base64 prefix eltávolítva
+                                        src={match.picture || '/default-profile.png'} 
                                         sx={{
                                             ...(isSelected && {
                                                 p: '2px',
-                                                background: 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)',
+                                                background: 'white',
                                             })
                                         }}
                                     />
@@ -58,7 +58,7 @@ export const ChatList = ({ matches, selectedId, onSelect, loading }: Props) => (
                                     primary={match.fullName}
                                     secondary={match.lastMessage ? `${match.lastMessageSenderName}: ${match.lastMessage}` : ''}
                                     primaryTypographyProps={{
-                                        fontWeight: 500 // Ide írd a kívánt számértéket
+                                        fontWeight: 500 
                                     }}
                                 />
                             </ListItemButton>

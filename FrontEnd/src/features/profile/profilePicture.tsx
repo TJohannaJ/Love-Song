@@ -6,7 +6,7 @@ interface Props {
 }
 
 export const ProfilePicture = ({ picture, onPictureChange }: Props) => (
-    <Box width="100%" display="flex" flexDirection="column" alignItems="center" gap={2} sx={{ border: '1px solid #ccc', padding: 2 }}>
+    <Box width="100%" display="flex" flexDirection="column" alignItems="center" borderRadius={3} gap={2} sx={{ border: '1px solid #ccc', padding: 2 }}>
         <CardMedia
             component="img"
             alt="Profile Picture"

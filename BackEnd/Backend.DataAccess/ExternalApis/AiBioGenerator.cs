@@ -28,7 +28,7 @@ namespace Backend.Infrastructure.ExternalApis
 
             var prompt = $@"
 You are a dating profile assistant.
-Create two profile bios in English for:
+Create two profile bios in English using first-person perspective for:
 - Name: {user.FullName}
 - City: {user.City}
 - Favorite Songs: {topSongsText}

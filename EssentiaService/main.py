@@ -13,7 +13,7 @@ class AnalysisRequest(BaseModel):
 @app.post("/analyze")
 def analyze_audio(request: AnalysisRequest):
     if not request.url:
-        raise HTTPException(status_code=400, detail="Hiányzó URL!")
+        raise HTTPException(status_code=400, detail="Missing URL!")
 
     with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp_file:
         tmp_path = tmp_file.name
@@ -23,7 +23,7 @@ def analyze_audio(request: AnalysisRequest):
         headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
         res = requests.get(request.url, headers=headers, timeout=10)
         if res.status_code != 200:
-            raise HTTPException(status_code=400, detail="Nem tölthető le az audio")
+            raise HTTPException(status_code=400, detail="The audio could not be downloaded.")
         
         with open(tmp_path, "wb") as f:
             f.write(res.content)
@@ -62,7 +62,7 @@ def analyze_audio(request: AnalysisRequest):
             "normalizedBpm": round(normalized_bpm, 4)
         }
 
-        print("--- ESSENTIA ELEMZÉS EREDMÉNYE ---", flush=True)
+        print("--- ANALISYS WITH ESSENTIA HAS FINISHED ---", flush=True)
         print(result, flush=True)
 
         return result

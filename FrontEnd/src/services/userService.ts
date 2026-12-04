@@ -1,6 +1,6 @@
 // src/services/userService.ts
 import api from '../api/axiosInstance';
-import { User } from '../intefaces/iUser';
+import {User} from "../interfaces/iUser";
 
 export interface GenerateBioRequest {
     keywords: string[];

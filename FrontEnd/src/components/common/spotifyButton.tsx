@@ -9,7 +9,6 @@ export function SpotifyButton({ onClick, loading }: SpotifyButtonProps) {
     return (
         <Button
             variant="contained"
-            fullWidth
             disabled={loading}
             onClick={onClick}
             sx={{
@@ -19,7 +18,8 @@ export function SpotifyButton({ onClick, loading }: SpotifyButtonProps) {
                 py: 1.5,
                 '&:hover': { backgroundColor: '#17a34a' },
                 textTransform: 'none',
-                fontSize: '1rem'
+                fontSize: '1rem',
+                borderRadius: '25px',
             }}
         >
             {loading ? <CircularProgress size={24} sx={{ color: '#000' }} /> : "Connect Spotify Account"}

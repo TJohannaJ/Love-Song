@@ -43,9 +43,9 @@ export function ChatPage() {
                                             maxWidth: '75%', 
                                             px: 2, 
                                             py: 1, 
-                                            borderRadius: 3, 
-                                            background: isMe ? 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)' : 'background.paper', 
-                                            color: isMe ? 'white' : 'text.primary', 
+                                            borderRadius: 1, 
+                                            background: isMe ? 'background.paper' : 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)', 
+                                            color: isMe ? 'text.primary' : 'white', 
                                             boxShadow: 1 
                                         }}
                                     >

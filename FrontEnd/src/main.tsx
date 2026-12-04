@@ -4,9 +4,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { RegisterForm } from './features/auth/register';
 import { LoginForm } from './features/auth/login';
-import { AuthProvider, useAuth } from './features/auth/authContext';
 import { Menu } from './components/layout/menu';
-import { ColorModeProvider } from './utils/colorModeContext';
+import {AuthProvider, useAuth} from "./contexts/authContext";
+import {ColorModeProvider} from "./contexts/colorModeContext";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
     const { isLoggedIn } = useAuth();

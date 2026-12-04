@@ -2,7 +2,7 @@ import { Box, Typography, IconButton, Tooltip } from '@mui/material';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import logo from '../../assets/logo.png';
-import { useColorMode } from '../../utils/colorModeContext';
+import {useColorMode} from "../../contexts/colorModeContext";
 
 export function AuthBranding() {
     const { toggleColorMode, mode } = useColorMode();

@@ -4,10 +4,10 @@ import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import { aiService } from "../../services/aiService";
 import { socialService } from "../../services/socialService"; // <-- A pontos szerviz importálása!
-import { ChatMessage } from "../../intefaces/iChatMessage";
-import { AiChatMessageList } from "../../components/common/aiChatMessageList";
-import { AiChatInput } from "../../components/common/aiChatInput";
 import { useAiChatHistory } from "../../hooks/useAiChatHistory";
+import {ChatMessage} from "../../interfaces/iChatMessage";
+import {AiChatMessageList} from "./aiChatMessageList";
+import {AiChatInput} from "./aiChatInput";
 
 export function AiChatPage() {
     const theme = useTheme();

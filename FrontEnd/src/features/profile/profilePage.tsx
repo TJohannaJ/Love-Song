@@ -1,6 +1,6 @@
 import {
     Box, TextField, Button, Typography, Paper, Container,
-    CircularProgress, MenuItem, Snackbar, Alert
+    CircularProgress, MenuItem, Snackbar, Alert, Divider
 } from "@mui/material";
 import { useProfile } from "../../hooks/useProfile";
 import { ProfilePicture } from "./profilePicture";
@@ -13,9 +13,8 @@ export function ProfilePage() {
     const { profile, loading, handleChange, handlePictureChange, updateProfile } = useProfile();
     const { handleLink, isRedirecting } = useSpotifyLink();
     const [openPopup, setOpenPopup] = useState(false);
-    const [status, setStatus] = useState<{type: "success" | "error", msg: string} | null>(null);
+    const [status, setStatus] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
-    // AI Modal állapota
     const [aiDialogOpen, setAiDialogOpen] = useState(false);
 
     useEffect(() => {
@@ -57,14 +56,17 @@ export function ProfilePage() {
 
     return (
         <Container maxWidth="md">
-            {/* Notification Popup */}
-            <Snackbar open={openPopup} autoHideDuration={6000} onClose={handleClose} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+            <Snackbar
+                open={openPopup}
+                autoHideDuration={6000}
+                onClose={handleClose}
+                anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            >
                 <Alert onClose={handleClose} severity={status?.type} sx={{ width: '100%' }}>
                     {status?.msg}
                 </Alert>
             </Snackbar>
 
-            {/* AI Dialog külön komponensként */}
             <AiBioDialog
                 open={aiDialogOpen}
                 onClose={() => setAiDialogOpen(false)}
@@ -72,89 +74,171 @@ export function ProfilePage() {
                 onError={handleAiError}
             />
 
-            {/* MAIN PROFILE EDIT FORM */}
-            <Paper elevation={3} sx={{ p: 4, mt: 4 }}>
-                <Typography variant="h5" gutterBottom>
-                    Edit profile
-                </Typography>
+            <Paper elevation={3} sx={{ p: { xs: 2.5, sm: 4 }, mt: 4, borderRadius: 3 }}>
+                <Box display={"flex"} justifyContent={"space-between"} flexDirection={"row"} paddingBottom={ 2.5 } alignItems={"center"}>
+                    <Typography variant="h5" fontWeight={700} gutterBottom>
+                        Edit profile
+                    </Typography>
 
-                <Box component="form" onSubmit={(e) => { e.preventDefault(); updateProfile(); }} sx={{ mt: 2 }}>
-                    <Box display="flex" flexWrap="wrap" gap={3}>
+                    <Button
+                        type="submit"
+                        size="large"
+                        sx={{
+                            px: 5,
+                            py: 1.2,
+                            borderRadius: '25px',
+                            fontWeight: 'bold',
+                            color: '#ffffff',
+                            background: 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)',
+                            boxShadow: '0 4px 14px rgba(255, 0, 122, 0.4)',
+                            transition: 'all 0.2s ease-in-out',
+                            '&:hover': {
+                                background: 'linear-gradient(135deg, #E0006C 0%, #E05300 100%)',
+                                boxShadow: '0 6px 18px rgba(255, 0, 122, 0.55)',
+                                transform: 'translateY(-1px)',
+                            }
+                        }}
+                    >
+                        Save
+                    </Button>
+                    
+                </Box>
+                
 
-                        <Box width="100%">
-                            <SpotifyButton onClick={handleLink} loading={isRedirecting} />
+                <Divider sx={{ mb: 3 }} />
+
+                <Box
+                    component="form"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        updateProfile();
+                    }}
+                    sx={{ display: "flex", flexDirection: "column", gap: 3 }}
+                >                    
+
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: { xs: "column", md: "row" },
+                            alignItems: { xs: "center", md: "flex-start" },
+                            gap: 3,                            
+                        }}
+                        
+                    >
+                        <Box
+                            sx={{
+                                width: { xs: "100%", sm: 250 },
+                                flexShrink: 0,
+                                "& img": {
+                                    width: "100%",
+                                    aspectRatio: "4 / 5",
+                                    objectFit: "cover",
+                                    borderRadius: 3,
+                                },
+                            }}
+                            
+                        >
+                            <ProfilePicture
+                                picture={profile?.picture}
+                                onPictureChange={handlePictureChange}                                
+                            />
                         </Box>
-                        <ProfilePicture picture={profile?.picture} onPictureChange={handlePictureChange} />
 
-                        <Box width={{ xs: '100%', sm: 'calc(50% - 12px)' }}>
-                            <TextField fullWidth label="Full Name" name="fullName" value={profile?.fullName || ''} onChange={handleChange} />
-                        </Box>
-
-                        <Box width={{ xs: '100%', sm: 'calc(50% - 12px)' }}>
-                            <TextField fullWidth label="City" name="city" value={profile?.city || ''} onChange={handleChange} />
-                        </Box>
-
-                        <Box width={{ xs: '100%', sm: 'calc(50% - 12px)' }}>
-                            <TextField fullWidth select label="Gender" name="gender" value={profile?.gender || ''} onChange={handleChange}>
-                                <MenuItem value="male">Male</MenuItem>
-                                <MenuItem value="female">Female</MenuItem>
-                                <MenuItem value="other">Other</MenuItem>
-                            </TextField>
-                        </Box>
-
-                        {/* --- AI GOMB AZ INTRODUCTION MEZŐK FELETT --- */}
-                        <Box width="100%" display="flex" justifyContent="center" mt={1}>
-                            <Button
-                                variant="contained"
-                                onClick={() => setAiDialogOpen(true)}
+                        <Box
+                            sx={{
+                                flex: 1,
+                                width: "100%",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: 2.5,
+                            }}
+                        >
+                            <Box
                                 sx={{
-                                    px: 3,
-                                    py: 1,
-                                    borderRadius: '25px',
-                                    fontWeight: 'bold',
-                                    color: '#ffffff',
-                                    background: 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)',
-                                    boxShadow: '0 4px 14px rgba(255, 0, 122, 0.4)',
-                                    transition: 'all 0.2s ease-in-out',
-                                    '&:hover': {
-                                        background: 'linear-gradient(135deg, #E0006C 0%, #E05300 100%)',
-                                        boxShadow: '0 6px 18px rgba(255, 0, 122, 0.55)',
-                                        transform: 'translateY(-1px)',
-                                    }
+                                    display: "flex",
+                                    flexDirection: { xs: "column", md: "row" },
+                                    gap: 2.5,
                                 }}
                             >
-                                ✨ Generate Bio with AI
-                            </Button>
-                        </Box>
+                                <TextField
+                                    fullWidth
+                                    label="Full Name"
+                                    name="fullName"
+                                    value={profile?.fullName || ''}
+                                    onChange={handleChange}
+                                    sx={{ flex: { md: 1.5 } }}
+                                />
 
-                        <TextField fullWidth label="Short Introduction" name="shortIntro" value={profile?.shortIntro || ''} onChange={handleChange} />
+                                <TextField
+                                    fullWidth
+                                    select
+                                    label="Gender"
+                                    name="gender"
+                                    value={profile?.gender || ''}
+                                    onChange={handleChange}
+                                    sx={{ flex: { md: 1 } }}
+                                >
+                                    <MenuItem value="male">Male</MenuItem>
+                                    <MenuItem value="female">Female</MenuItem>
+                                    <MenuItem value="other">Other</MenuItem>
+                                </TextField>
+                            </Box>
 
-                        <TextField fullWidth multiline rows={4} label="Detailed Introduction" name="longIntro" value={profile?.longIntro || ''} onChange={handleChange} />
+                            <TextField
+                                fullWidth
+                                label="City"
+                                name="city"
+                                value={profile?.city || ''}
+                                onChange={handleChange}
+                            />
 
-                        <Box width="100%" display="flex" justifyContent="center">
-                            <Button
-                                type="submit"
-                                size="large"
-                                sx={{
-                                    px: 5,
-                                    py: 1.2,
-                                    borderRadius: '25px',
-                                    fontWeight: 'bold',
-                                    color: '#ffffff',
-                                    background: 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)',
-                                    boxShadow: '0 4px 14px rgba(255, 0, 122, 0.4)',
-                                    transition: 'all 0.2s ease-in-out',
-                                    '&:hover': {
-                                        background: 'linear-gradient(135deg, #E0006C 0%, #E05300 100%)',
-                                        boxShadow: '0 6px 18px rgba(255, 0, 122, 0.55)',
-                                        transform: 'translateY(-1px)',
-                                    }
-                                }}
-                            >
-                                Save
-                            </Button>
-                        </Box>
+                            <TextField
+                                fullWidth
+                                multiline
+                                rows ={9}
+                                label="Detailed Introduction"
+                                name="longIntro"
+                                value={profile?.longIntro || ''}
+                                onChange={handleChange}
+                            />
+                        </Box>                        
+                        
                     </Box>
+
+                    <TextField
+                        fullWidth
+                        multiline
+                        rows={2}
+                        label="Short Introduction"
+                        name="shortIntro"
+                        value={profile?.shortIntro || ''}
+                        onChange={handleChange}
+                    />
+                    <Box width="100%" display={"flex"} flexDirection={"row"} gap={2} justifyContent={"space-around"}>
+                        <SpotifyButton onClick={handleLink} loading={isRedirecting}  />
+                        <Button
+                            variant="contained"
+                            onClick={() => setAiDialogOpen(true)}
+                            sx={{
+                                px: 3,
+                                py: 1,
+                                borderRadius: '25px',
+                                fontWeight: 'bold',
+                                color: '#ffffff',
+                                background: 'linear-gradient(135deg, #FF007A 0%, #FF5E00 100%)',
+                                boxShadow: '0 4px 14px rgba(255, 0, 122, 0.4)',
+                                transition: 'all 0.2s ease-in-out',
+                                '&:hover': {
+                                    background: 'linear-gradient(135deg, #E0006C 0%, #E05300 100%)',
+                                    boxShadow: '0 6px 18px rgba(255, 0, 122, 0.55)',
+                                    transform: 'translateY(-1px)',
+                                }
+                            }}
+                        >
+                            ✨ Generate Bio with AI
+                        </Button>
+                    </Box>
+
                 </Box>
             </Paper>
         </Container>

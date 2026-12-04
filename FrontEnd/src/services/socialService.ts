@@ -1,6 +1,6 @@
 import api from '../api/axiosInstance';
-import { Profile } from '../intefaces/iProfile';
-import { UserPreference } from '../intefaces/iUserPreference';
+import {Profile} from "../interfaces/iProfile";
+import {UserPreference} from "../interfaces/iUserPreference";
 
 export const socialService = {
     getLikes: (tab: 'likes' | 'likedYou' | 'dislikes') =>

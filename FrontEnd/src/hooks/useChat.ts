@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { useAuth } from '../features/auth/authContext';
 import { chatService } from '../services/chatService';
+import {useAuth} from "../contexts/authContext";
 
 export const useChat = () => {
     const { token } = useAuth();

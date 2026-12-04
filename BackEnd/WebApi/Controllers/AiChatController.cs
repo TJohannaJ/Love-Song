@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.WebApi.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class AiChatController : ControllerBase
@@ -17,6 +16,7 @@ public class AiChatController : ControllerBase
         _chatBotService = chatBotService;
     }
 
+    [Authorize]
     [HttpPost("message")]
     public async Task<IActionResult> SendMessage([FromBody] ChatRequestDto request, CancellationToken ct)
     {

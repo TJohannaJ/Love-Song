@@ -1,5 +1,5 @@
 import api from '../api/axiosInstance';
-import { Match } from '../intefaces/iMatch';
+import {Match} from "../interfaces/iMatch";
 
 export const chatService = {
     getMatches: () => api.get<Match[]>("/Chat/matches"),
