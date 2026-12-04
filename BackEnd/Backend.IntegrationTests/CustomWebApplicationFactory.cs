@@ -1,4 +1,5 @@
 using Backend.Domain.Interfaces;
+using Backend.Infrastructure.DBEntities;
 using Backend.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -42,6 +43,22 @@ namespace Backend.IntegrationTests
             var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
             db.Database.SetConnectionString(_connectionString);
             await db.Database.MigrateAsync();
+            if (!await db.Users.AnyAsync(u => u.Id == "test-user-id"))
+            {
+                db.Users.Add(new DBUser()
+                {
+                    Id = "test-user-id",
+                    UserName = "testuser@example.com",
+                    NormalizedUserName = "TESTUSER@EXAMPLE.COM",
+                    Email = "testuser@example.com",
+                    NormalizedEmail = "TESTUSER@EXAMPLE.COM",
+                    EmailConfirmed = true,
+                    ShortIntro = "Test short intro",
+                    LongIntro = "Test long intro",
+                    PictureUrl = "test-user-picture-url",
+                });
+                await db.SaveChangesAsync();
+            }
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
