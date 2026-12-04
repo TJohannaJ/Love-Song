@@ -45,7 +45,7 @@ namespace Backend.IntegrationTests
             await db.Database.MigrateAsync();
             if (!await db.Users.AnyAsync(u => u.Id == "test-user-id"))
             {
-                db.Users.Add(new DBUser()
+                db.Users.Add(new DBUser
                 {
                     Id = "test-user-id",
                     UserName = "testuser@example.com",
@@ -53,10 +53,15 @@ namespace Backend.IntegrationTests
                     Email = "testuser@example.com",
                     NormalizedEmail = "TESTUSER@EXAMPLE.COM",
                     EmailConfirmed = true,
-                    City = "Test City",
+                    SpotifyToken = "test-spotify-token",
+                    FullName = "Test User",
+                    BirthDate = new DateTime(1998, 5, 15),
+                    Gender = "Female",
+                    City = "Budapest",
                     ShortIntro = "Test short intro",
                     LongIntro = "Test long intro",
-                    PictureUrl = "test-user-picture-url",
+                    PictureUrl = null,
+                    MusicVector = null
                 });
                 await db.SaveChangesAsync();
             }
