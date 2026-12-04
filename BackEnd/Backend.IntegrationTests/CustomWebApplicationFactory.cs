@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using Testcontainers.MsSql;
 using Xunit;
@@ -20,18 +22,25 @@ namespace Backend.IntegrationTests
             .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
             .Build();
 
+        private readonly string _databaseName = $"LoveSongTests_{Guid.NewGuid():N}";
+        private string? _connectionString;
+
+        private string BuildConnectionString()
+        {
+            var builder = new SqlConnectionStringBuilder(_dbContainer.GetConnectionString())
+            {
+                InitialCatalog = _databaseName
+            };
+            return builder.ConnectionString;
+        }
+
         public async Task InitializeAsync()
         {
             await _dbContainer.StartAsync();
-
-            var connectionStringBuilder = new SqlConnectionStringBuilder(_dbContainer.GetConnectionString())
-            {
-                InitialCatalog = $"LoveSongTests_{Guid.NewGuid()}"
-            };
+            _connectionString = BuildConnectionString();
 
             using var scope = Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
-            db.Database.SetConnectionString(connectionStringBuilder.ConnectionString);
             await db.Database.MigrateAsync();
         }
 
@@ -39,32 +48,24 @@ namespace Backend.IntegrationTests
         {
             builder.UseEnvironment("Development");
 
-            // Megakadályozza, hogy a Program.cs a host építésekor hiányzó DefaultConnection miatt elszálljon
-            if (_dbContainer.GetConnectionString() is { Length: > 0 } connStr)
+            builder.ConfigureAppConfiguration((_, configBuilder) =>
             {
-                builder.UseSetting("ConnectionStrings:DefaultConnection", connStr);
-            }
+                configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Groq:ApiKey"] = "dummy-test-groq-api-key"
+                });
+            });
 
             builder.ConfigureServices(services =>
             {
-                var descriptorsToRemove = services.Where(d =>
-                    d.ServiceType == typeof(MyDbContext) ||
-                    d.ServiceType == typeof(DbContextOptions<MyDbContext>) ||
-                    d.ServiceType == typeof(DbContextOptions)).ToList();
-
-                foreach (var descriptor in descriptorsToRemove)
-                {
-                    services.Remove(descriptor);
-                }
-
-                var connectionStringBuilder = new SqlConnectionStringBuilder(_dbContainer.GetConnectionString())
-                {
-                    InitialCatalog = $"LoveSongTests_{Guid.NewGuid()}"
-                };
+                services.RemoveAll<DbContextOptions<MyDbContext>>();
+                services.RemoveAll<DbContextOptions>();
+                services.RemoveAll<MyDbContext>();
 
                 services.AddDbContext<MyDbContext>(options =>
                 {
-                    options.UseSqlServer(connectionStringBuilder.ConnectionString);
+                    var connStr = _connectionString ?? BuildConnectionString();
+                    options.UseSqlServer(connStr, sql => sql.EnableRetryOnFailure());
                 });
 
                 services.AddAuthentication(options =>
