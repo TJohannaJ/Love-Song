@@ -53,6 +53,7 @@ namespace Backend.IntegrationTests
                     Email = "testuser@example.com",
                     NormalizedEmail = "TESTUSER@EXAMPLE.COM",
                     EmailConfirmed = true,
+                    City = "Test City",
                     ShortIntro = "Test short intro",
                     LongIntro = "Test long intro",
                     PictureUrl = "test-user-picture-url",
