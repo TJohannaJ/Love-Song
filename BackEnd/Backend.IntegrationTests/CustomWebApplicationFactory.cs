@@ -41,6 +41,7 @@ namespace Backend.IntegrationTests
 
             using var scope = Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
+            db.Database.SetConnectionString(_connectionString);
             await db.Database.MigrateAsync();
         }
 
@@ -52,7 +53,9 @@ namespace Backend.IntegrationTests
             {
                 configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
                 {
-                    ["Groq:ApiKey"] = "dummy-test-groq-api-key"
+                    ["Groq:ApiKey"] = "gsk_dummy_test_key_123456",
+                    ["ConnectionStrings:DefaultConnection"] =
+                        "Server=localhost,1433;Database=LoveSongTests;User Id=sa;Password=Your_password123;TrustServerCertificate=True;"
                 });
             });
 
