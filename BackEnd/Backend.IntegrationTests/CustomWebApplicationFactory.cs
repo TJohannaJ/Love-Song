@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
@@ -49,15 +48,14 @@ namespace Backend.IntegrationTests
         {
             builder.UseEnvironment("Development");
 
-            builder.ConfigureAppConfiguration((_, configBuilder) =>
-            {
-                configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["Groq:ApiKey"] = "gsk_dummy_test_key_123456",
-                    ["ConnectionStrings:DefaultConnection"] =
-                        "Server=localhost,1433;Database=LoveSongTests;User Id=sa;Password=Your_password123;TrustServerCertificate=True;"
-                });
-            });
+            const string fallbackConnStr =
+                "Server=localhost,1433;Database=LoveSongTests;User Id=sa;Password=Your_password123;TrustServerCertificate=True;";
+
+            Environment.SetEnvironmentVariable("Groq__ApiKey", "gsk_dummy_test_key_123456");
+            Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", fallbackConnStr);
+
+            builder.UseSetting("Groq:ApiKey", "gsk_dummy_test_key_123456");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", fallbackConnStr);
 
             builder.ConfigureServices(services =>
             {
