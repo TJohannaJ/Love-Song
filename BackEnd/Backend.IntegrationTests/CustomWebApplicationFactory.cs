@@ -1,27 +1,54 @@
+using Backend.Domain.Interfaces;
+using Backend.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Backend.Domain.Interfaces;
-using Backend.Infrastructure.Persistence;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Data.SqlClient;
+using Testcontainers.MsSql;
+using Xunit;
 
 [assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
 namespace Backend.IntegrationTests
 {
-    public class CustomWebApplicationFactory : WebApplicationFactory<Program>
+    public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
+        private readonly MsSqlContainer _dbContainer = new MsSqlBuilder()
+            .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+            .Build();
+
+        public async Task InitializeAsync()
+        {
+            await _dbContainer.StartAsync();
+
+            var connectionStringBuilder = new SqlConnectionStringBuilder(_dbContainer.GetConnectionString())
+            {
+                InitialCatalog = $"LoveSongTests_{Guid.NewGuid()}"
+            };
+
+            using var scope = Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
+            db.Database.SetConnectionString(connectionStringBuilder.ConnectionString);
+            await db.Database.MigrateAsync();
+        }
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Development");
+
+            // Megakadályozza, hogy a Program.cs a host építésekor hiányzó DefaultConnection miatt elszálljon
+            if (_dbContainer.GetConnectionString() is { Length: > 0 } connStr)
+            {
+                builder.UseSetting("ConnectionStrings:DefaultConnection", connStr);
+            }
+
             builder.ConfigureServices(services =>
             {
-                var descriptorsToRemove = services.Where(d => 
-                    d.ServiceType == typeof(MyDbContext) || 
+                var descriptorsToRemove = services.Where(d =>
+                    d.ServiceType == typeof(MyDbContext) ||
                     d.ServiceType == typeof(DbContextOptions<MyDbContext>) ||
                     d.ServiceType == typeof(DbContextOptions)).ToList();
 
@@ -30,10 +57,7 @@ namespace Backend.IntegrationTests
                     services.Remove(descriptor);
                 }
 
-                var configuration = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
-                var baseConnectionString = configuration.GetConnectionString("TestConnection");
-
-                var connectionStringBuilder = new SqlConnectionStringBuilder(baseConnectionString)
+                var connectionStringBuilder = new SqlConnectionStringBuilder(_dbContainer.GetConnectionString())
                 {
                     InitialCatalog = $"LoveSongTests_{Guid.NewGuid()}"
                 };
@@ -42,11 +66,6 @@ namespace Backend.IntegrationTests
                 {
                     options.UseSqlServer(connectionStringBuilder.ConnectionString);
                 });
-
-                var sp = services.BuildServiceProvider();
-                using var scope = sp.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
-                db.Database.Migrate();
 
                 services.AddAuthentication(options =>
                 {
@@ -60,22 +79,10 @@ namespace Backend.IntegrationTests
             });
         }
 
-        protected override void Dispose(bool disposing)
+        public new async Task DisposeAsync()
         {
-            if (disposing)
-            {
-                try
-                {
-                    using var scope = Services.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
-                    db.Database.EnsureDeleted();
-                }
-                catch
-                {
-                    // Suppress if provider/scope is already disposed
-                }
-            }
-            base.Dispose(disposing);
+            await _dbContainer.DisposeAsync();
+            await base.DisposeAsync();
         }
     }
 }
