@@ -57,8 +57,10 @@ namespace Backend.IntegrationTests.Controllers
         [Fact]
         public async Task GetPreferences_NoPreferencesFound_ReturnsNotFound()
         {
-            var response = await _client.GetAsync("/recommendation/preferences");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/recommendation/preferences");
+            request.Headers.Add("X-Test-User-Id", "non-existent-user-id");
 
+            var response = await _client.SendAsync(request);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 

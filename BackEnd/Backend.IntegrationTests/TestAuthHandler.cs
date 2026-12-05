@@ -13,13 +13,17 @@ namespace Backend.IntegrationTests
 
         protected override Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            // Ha nincs Authorization fejléc a kérésben, akkor nem hitelesítünk (ez adja majd a 401-et)
             if (!Request.Headers.ContainsKey("Authorization"))
             {
                 return Task.FromResult(AuthenticateResult.NoResult());
             }
 
-            var claims = new[] { new Claim(ClaimTypes.NameIdentifier, "test-user-id") };
+            var userId = Request.Headers.TryGetValue("X-Test-User-Id", out var customUserId) &&
+                         !string.IsNullOrWhiteSpace(customUserId)
+                ? customUserId.ToString()
+                : "test-user-id";
+
+            var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId) };
             var identity = new ClaimsIdentity(claims, "Test");
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, "Test");

@@ -28,7 +28,10 @@ namespace Backend.IntegrationTests.Controllers
         [Fact]
         public async Task GetUser_UserNotFound_ReturnsNotFound()
         {
-            var response = await _client.GetAsync("/user");
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/user");
+            request.Headers.Add("X-Test-User-Id", "non-existent-user-id");
+
+            var response = await _client.SendAsync(request);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
 
