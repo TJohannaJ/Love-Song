@@ -20,6 +20,7 @@ namespace Backend.WebApi.Controllers
             _chatService = chatService;
         }
 
+        [Authorize]
         [HttpGet("matches")]
         public async Task<ActionResult<List<MatchDTO>>> GetMatches()
         {
@@ -37,7 +38,7 @@ namespace Backend.WebApi.Controllers
                 string senderName = string.Empty;
                 if (lastMsg != null)
                 {
-                    senderName = lastMsg.SenderId == user.Id ? user.FullName : "Te";
+                    senderName = lastMsg.SenderId == user.Id ? user.FullName : "You";
                 }
 
                 result.Add(new MatchDTO
@@ -45,7 +46,7 @@ namespace Backend.WebApi.Controllers
                     Id = user.Id,
                     FullName = user.FullName,
                     Age = user.Age,
-                    Picture = user.Picture,
+                    Picture = user.PictureUrl,
                     LastMessage = lastMsg?.Content,
                     LastMessageTime = lastMsg?.CreatedAt.ToString("yyyy-MM-dd HH:mm"),
                     LastMessageSenderName = senderName
@@ -54,6 +55,7 @@ namespace Backend.WebApi.Controllers
             return Ok(result);
         }
 
+        [Authorize]
         [HttpGet("conversation/{otherUserId}")]
         public async Task<ActionResult<List<MessageDTO>>> GetConversation(string otherUserId)
         {
