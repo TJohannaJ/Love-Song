@@ -72,7 +72,7 @@ namespace Backend.IntegrationTests
             builder.UseEnvironment("Development");
 
             const string fallbackConnStr =
-                "Server=localhost,1433;Database=LoveSongTests;User Id=sa;Password=Your_password123;TrustServerCertificate=True;";
+                "Server=localhost,1433;Database=LoveSongTests;User Id=sa;Password=Dummy_password123;TrustServerCertificate=True;";
 
             Environment.SetEnvironmentVariable("Groq__ApiKey", "gsk_dummy_test_key_123456");
             Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", fallbackConnStr);
@@ -80,6 +80,11 @@ namespace Backend.IntegrationTests
             builder.UseSetting("Groq:ApiKey", "gsk_dummy_test_key_123456");
             builder.UseSetting("ConnectionStrings:DefaultConnection", fallbackConnStr);
 
+            builder.UseSetting("Jwt:Key", "SuperSecretTestSigningKeyForIntegrationTests_2026_123456!");
+            builder.UseSetting("Jwt:Secret", "SuperSecretTestSigningKeyForIntegrationTests_2026_123456!");
+            builder.UseSetting("Jwt:Issuer", "LoveSongTest");
+            builder.UseSetting("Jwt:Audience", "LoveSongTest");
+            
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<DbContextOptions<MyDbContext>>();

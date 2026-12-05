@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
 using Backend.Infrastructure.DBEntities;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Backend.IntegrationTests.Hubs
@@ -36,55 +37,62 @@ namespace Backend.IntegrationTests.Hubs
         [Fact]
         public async Task SendMessage_Authenticated_TriggersErrorOrMessageSent()
         {
-            // 1. Tesztadatok betöltése az adatbázisba, HOGY MEGELŐZZÜK AZ IDEGENKULCS HIBÁKAT (Foreign Key Violation)
-            // A tesztfelhasználó azonosítója, amit a "TestAuthHandler" biztosít (alapértelmezetten valószínűleg "test-user-id")
-            var senderId = "test-user-id"; 
+            var senderId = "test-user-id";
             var receiverId = "receiver-user-id";
 
             using (var scope = _factory.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<MyDbContext>();
-                
-                // Létrehozzuk a felhasználókat
-                db.Users.Add(new DBUser 
-                { 
-                    Id = senderId, 
-                    Email = "sender@example.com", 
-                    FullName = "Sender User",
-                    Gender = "Male",
-                    City = "Budapest",
-                    BirthDate = new DateTime(2000, 1, 1),
-                    SpotifyToken = "dummy",
-                    ShortIntro = "",
-                    LongIntro = ""
-                });
-                
-                db.Users.Add(new DBUser 
-                { 
-                    Id = receiverId, 
-                    Email = "receiver@example.com", 
-                    FullName = "Receiver User",
-                    Gender = "Female",
-                    City = "Budapest",
-                    BirthDate = new DateTime(2000, 1, 1),
-                    SpotifyToken = "dummy",
-                    ShortIntro = "",
-                    LongIntro = ""
-                });
-                
-                await db.SaveChangesAsync(); // Mentsük el a szülő felhasználókat az idegenkulcs-hiba elkerülése miatt
-                
-                // Létrehozzuk a kölcsönös 'Like' rekordot, ami kötelező a ChatHub üzenetküldéshez
-                db.Likes.Add(new DBLike 
-                { 
-                    Id = Guid.NewGuid().ToString(),
-                    UserId = senderId, 
-                    LikedUserId = receiverId, 
-                    Mutual = true,
-                    CreatedAt = DateTime.UtcNow
-                });
-                
+
+                if (!await db.Users.AnyAsync(u => u.Id == senderId))
+                {
+                    db.Users.Add(new DBUser
+                    {
+                        Id = senderId,
+                        Email = "sender@example.com",
+                        FullName = "Sender User",
+                        Gender = "Male",
+                        City = "Budapest",
+                        BirthDate = new DateTime(2000, 1, 1),
+                        SpotifyToken = "dummy",
+                        ShortIntro = "",
+                        LongIntro = ""
+                    });
+                }
+
+                if (!await db.Users.AnyAsync(u => u.Id == receiverId))
+                {
+                    db.Users.Add(new DBUser
+                    {
+                        Id = receiverId,
+                        Email = "receiver@example.com",
+                        FullName = "Receiver User",
+                        Gender = "Female",
+                        City = "Budapest",
+                        BirthDate = new DateTime(2000, 1, 1),
+                        SpotifyToken = "dummy",
+                        ShortIntro = "",
+                        LongIntro = ""
+                    });
+                }
+
                 await db.SaveChangesAsync();
+
+                var hasMutualLike = await db.Likes.AnyAsync(l =>
+                    l.UserId == senderId && l.LikedUserId == receiverId && l.Mutual);
+
+                if (!hasMutualLike)
+                {
+                    db.Likes.Add(new DBLike
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        UserId = senderId,
+                        LikedUserId = receiverId,
+                        Mutual = true,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                    await db.SaveChangesAsync();
+                }
             }
 
             // 2. Kapcsolat felépítése
