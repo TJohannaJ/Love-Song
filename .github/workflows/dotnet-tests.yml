@@ -63,12 +63,56 @@ jobs:
       - name: Build BackEnd
         run: dotnet build BackEnd --no-restore --configuration Release
 
-      - name: Run Domain Unit Tests
+      - name: Run Domain Unit Tests with Coverage
         run: |
           echo "=== Running Domain Unit Tests ==="
-          dotnet test BackEnd/Backend.Domain.UnitTests --no-build --configuration Release --verbosity normal
+          dotnet test BackEnd/Backend.Domain.UnitTests \
+            --no-build \
+            --configuration Release \
+            --verbosity normal \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ./coverage/unit
 
-      - name: Run Integration Tests
+      - name: Run Integration Tests with Coverage
         run: |
           echo "=== Running Integration Tests ==="
-          dotnet test BackEnd/Backend.IntegrationTests --no-build --configuration Release --verbosity normal
+          dotnet test BackEnd/Backend.IntegrationTests \
+            --no-build \
+            --configuration Release \
+            --verbosity normal \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ./coverage/integration
+
+      - name: Check minimum line coverage (40%)
+        env:
+          MIN_COVERAGE: 40
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          files = glob.glob("./coverage/**/coverage.cobertura.xml", recursive=True)
+          if not files:
+              print("Nem található coverage.cobertura.xml fájl.", file=sys.stderr)
+              sys.exit(1)
+
+          min_threshold = float(os.environ["MIN_COVERAGE"])
+          failed = False
+
+          for path in sorted(files):
+              root = ET.parse(path).getroot()
+              line_rate = float(root.attrib.get("line-rate", 0.0)) * 100.0
+              branch_rate = float(root.attrib.get("branch-rate", 0.0)) * 100.0
+              print(f"{path} -> Line: {line_rate:.2f}% | Branch: {branch_rate:.2f}%")
+              if line_rate < min_threshold:
+                  print(
+                      f"HIBA: {path} sorlefedettsége ({line_rate:.2f}%) alacsonyabb, mint a minimum ({min_threshold:.2f}%).",
+                      file=sys.stderr,
+                  )
+                  failed = True
+
+          if failed:
+              sys.exit(1)
+          EOFBackend.IntegrationTests --no-build --configuration Release --verbosity normal
