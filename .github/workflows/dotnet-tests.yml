@@ -115,4 +115,4 @@ jobs:
 
           if failed:
               sys.exit(1)
-          EOFBackend.IntegrationTests --no-build --configuration Release --verbosity normal
+          EOF
