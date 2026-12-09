@@ -7,8 +7,7 @@ export const useSpotifyLink = () => {
     const handleLink = async () => {
         setIsRedirecting(true);
         try {
-            const url = await getSpotifyLoginUrl();            
-            // Felugró ablak megnyitása:
+            const url = await getSpotifyLoginUrl();
             const width = 500, height = 600;
             const left = window.screen.width / 2 - width / 2;
             const top = window.screen.height / 2 - height / 2;

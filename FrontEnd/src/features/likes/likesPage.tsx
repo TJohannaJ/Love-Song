@@ -26,13 +26,10 @@ export function LikesPage() {
         likedYou: 'notification'
     };
 
-    // Eldönti, hogy az adott profilnál melyik funkciót hívjuk meg
-    // A ClickableProfileCard onInteraction prop-jához igazítva
     const manageInteraction = (id: string, type: string) => {
         if (activeTab === 'likedYou') {
             type === 'like' ? handleAcceptLike(id) : handleDeclineLike(id);
         } else {
-            // 'likes' vagy 'dislikes' fülön a gomb visszavonást (undo) jelent
             handleUndo(id);
         }
     };

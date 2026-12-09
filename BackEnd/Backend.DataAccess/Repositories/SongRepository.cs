@@ -17,7 +17,6 @@ namespace Backend.Infrastructure.Repositories
 
         public async Task SaveUserTopSongsAsync(string userId, List<(Song Song, int Rank)> songsWithRank)
         {
-            // 1. Meglévő top dalok törlése a felhasználóhoz
             var existingTopSongs = await _db.UserTopSongs
                 .Where(uts => uts.UserId == userId)
                 .ToListAsync();
@@ -25,13 +24,11 @@ namespace Backend.Infrastructure.Repositories
             if (existingTopSongs.Any())
             {
                 _db.UserTopSongs.RemoveRange(existingTopSongs);
-                // Elmentjük a törlést, hogy kiürüljön a tranzakciós puffer!
                 await _db.SaveChangesAsync();
             }
 
             foreach (var item in songsWithRank)
             {
-                // 2. Mapelés Domain Song-ról DBSong-ra
                 var dbSong = await _db.Songs
                     .FirstOrDefaultAsync(s => s.SpotifyTrackId == item.Song.SpotifyTrackId);
 
@@ -63,7 +60,6 @@ namespace Backend.Infrastructure.Repositories
                     dbSong.NormalizedBpm = (float)item.Song.NormalizedBpm;
                 }
 
-                // 3. UserTopSong kapcsoló rekord hozzáadása
                 _db.UserTopSongs.Add(new DBUserTopSong
                 {
                     UserId = userId,

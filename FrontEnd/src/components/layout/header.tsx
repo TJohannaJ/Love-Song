@@ -4,7 +4,7 @@ import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import { Box, Typography } from '@mui/material';
-import logo from '../../assets/logo.png'; // Igazítsd az útvonalat, ha szükséges!
+import logo from '../../assets/logo.png'; 
 
 interface HeaderProps {
   onToggle: () => void;
@@ -24,7 +24,6 @@ export const Header = ({ onToggle }: HeaderProps) => {
       }}
     >
       <Toolbar>
-        {/* Hamburger menü ikon */}
         <IconButton
           color="inherit"
           aria-label="open drawer"
@@ -35,14 +34,13 @@ export const Header = ({ onToggle }: HeaderProps) => {
           <MenuIcon />
         </IconButton>
 
-        {/* Logó és Cím - Középre igazítva */}
         <Box 
           sx={{ 
             flexGrow: 1, 
             display: 'flex', 
             justifyContent: 'center', 
             alignItems: 'center',
-            pr: 5, // Ezzel kompenzáljuk a bal oldali menügomb szélességét, hogy tényleg középen legyen
+            pr: 5, 
           }}
         >
           <Box

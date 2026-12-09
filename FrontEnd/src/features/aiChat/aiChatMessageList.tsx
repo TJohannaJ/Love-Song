@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Box, Typography, CircularProgress, Paper, List, Divider, useTheme } from "@mui/material";
 import ReactMarkdown from "react-markdown";
-import { ChatMessage } from "../../intefaces/iChatMessage";
 import ClickableProfileCard from "../../components/common/clickableProfileCard";
+import {ChatMessage} from "../../interfaces/iChatMessage";
 
 interface AiChatMessageListProps {
     messages: ChatMessage[];
@@ -52,7 +52,6 @@ export function AiChatMessageList({ messages, loading, onProfileInteraction }: A
                         gap: 1.5
                     }}
                 >
-                    {/* AI / Felhasználó szöveges buboréka */}
                     {msg.content && (
                         <Box
                             sx={{
@@ -76,7 +75,6 @@ export function AiChatMessageList({ messages, loading, onProfileInteraction }: A
                         </Box>
                     )}
 
-                    {/* Interaktív NotificationProfile kártyák listája */}
                     {msg.profiles && msg.profiles.length > 0 && (
                         <Paper
                             elevation={2}
@@ -93,7 +91,7 @@ export function AiChatMessageList({ messages, loading, onProfileInteraction }: A
                                         <ClickableProfileCard
                                             profile={profile}
                                             onInteraction={(id, type) => handleInteraction(id, type)}
-                                            viewType="notification" // <-- A kívánt NotificationProfile nézet[cite: 35, 36]
+                                            viewType="notification" 
                                         />
                                         {pIdx < msg.profiles!.length - 1 && <Divider variant="fullWidth" component="li" />}
                                     </Box>

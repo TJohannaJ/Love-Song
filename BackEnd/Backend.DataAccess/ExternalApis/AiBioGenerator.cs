@@ -49,20 +49,18 @@ make the intros sound human.
 
             var options = new ChatOptions
             {
-                MaxOutputTokens = 2000, // Megemelve, hogy ne vágja el a választ félúton
+                MaxOutputTokens = 2000,
                 Temperature = 0.7f
             };
 
             ChatResponse response = await _chatClient.GetResponseAsync(prompt, options, cancellationToken: ct);
             var content = response.Text?.Trim() ?? string.Empty;
 
-            // 1. Tisztítás: Kódblokkok eltávolítása (```json és ```)
             if (content.Contains("```"))
             {
                 content = content.Replace("```json", "").Replace("```", "").Trim();
             }
 
-            // 2. Tisztítás: Csak a legkülső { és } közötti JSON kinyerése
             int firstBrace = content.IndexOf('{');
             int lastBrace = content.LastIndexOf('}');
             if (firstBrace != -1 && lastBrace != -1 && lastBrace > firstBrace)

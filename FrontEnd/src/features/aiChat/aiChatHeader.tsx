@@ -4,7 +4,7 @@ import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 
 interface AiChatHeaderProps {
     onClose: () => void;
-    onClearHistory?: () => void; // <-- Add hozzá ezt a sort!
+    onClearHistory?: () => void; 
 }
 
 export function AiChatHeader({ onClose, onClearHistory }: AiChatHeaderProps) {

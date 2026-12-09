@@ -11,7 +11,6 @@ export const useChat = () => {
     const [connection, setConnection] = React.useState<HubConnection | null>(null);
     const [loading, setLoading] = React.useState(true);
 
-    // Matchek betöltése
     React.useEffect(() => {
         if (token) {
             chatService.getMatches().then(res => {
@@ -21,7 +20,6 @@ export const useChat = () => {
         }
     }, [token]);
 
-    // Üzenetek betöltése partnerváltáskor
     React.useEffect(() => {
         if (!selectedMatchId || !token) return;
         if (!messages[selectedMatchId]) {
@@ -36,7 +34,6 @@ export const useChat = () => {
         }
     }, [selectedMatchId, token]);
 
-    // SignalR kapcsolat
     React.useEffect(() => {
         if (!token || connection) return;
         const newConnection = new HubConnectionBuilder()
@@ -47,7 +44,6 @@ export const useChat = () => {
         return () => { if (newConnection) newConnection.stop(); };
     }, [token]);
 
-    // Eseménykezelők
     React.useEffect(() => {
         if (!connection) return;
         if (connection.state === "Disconnected") connection.start().catch(console.error);
@@ -86,13 +82,11 @@ export const useChat = () => {
         if (!connection || !selectedMatchId) return;
         const tempId = Date.now().toString();
         
-        // Lokális UI frissítés azonnal
         setMessages(prev => ({
             ...prev,
             [selectedMatchId]: [...(prev[selectedMatchId] || []), { author: 'me', text, id: tempId }]
         }));
         
-        // Lista frissítése azonnal
         setMatches(prev => prev.map(m => 
             m.id.toLowerCase() === selectedMatchId.toLowerCase() 
             ? { ...m, lastMessage: text, lastMessageSenderName: "Te" } 

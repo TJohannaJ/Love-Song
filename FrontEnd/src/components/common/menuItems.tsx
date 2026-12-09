@@ -38,17 +38,15 @@ export function MenuItems({ isLoggedIn, expanded = false }: { isLoggedIn: boolea
         }
     }, [isLoggedIn, navigate]);
 
-    // 2. ÚJ MENÜPONT HOZZÁADÁSA A TÖMBHÖZ:
     const menuItems = [
         { text: 'Home', path: '/', icon: <HomeOutlinedIcon /> },
         { text: 'Likes', path: '/likes', icon: <FavoriteBorderIcon /> },
         { text: 'Chat', path: '/chat', icon: <ChatOutlinedIcon /> },
-        { text: 'AI Assistant', path: '/ai-chat', icon: <AutoAwesomeIcon /> }, // <-- ÚJ MENÜPONT
+        { text: 'AI Assistant', path: '/ai-chat', icon: <AutoAwesomeIcon /> }, 
     ];
 
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            {/* Felső navigációs rész */}
             <Box sx={{ flexGrow: 1 }}>
                 <Toolbar
                     disableGutters
@@ -180,7 +178,6 @@ export function MenuItems({ isLoggedIn, expanded = false }: { isLoggedIn: boolea
                 </List>
             </Box>
 
-            {/* Menü alján elhelyezett sötét mód gomb */}
             <Box sx={{ pb: 1 }}>
                 <Divider />
                 <List>

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "preact/hooks";
 import { ChangeEvent } from 'preact/compat';
-import { User } from "../intefaces/iUser";
 import api from "../api/axiosInstance";
 import { userService } from "../services/userService";
+import {User} from "../interfaces/iUser";
 
 export const useProfile = () => {
     const [profile, setProfile] = useState<User | null>(null);
@@ -31,31 +31,27 @@ export const useProfile = () => {
         const file = e.currentTarget.files?.[0];
         if (!file) return;
 
-        // 1. Biztonsági előellenőrzés a frontendben is (pl. max 5MB)
         if (file.size > 5 * 1024 * 1024) {
             alert("A kép mérete nem lehet nagyobb 5MB-nál!");
             return;
         }
 
         try {
-            // 2. SAS feltöltési URL elkérése a backendtől
             const { data } = await userService.getUploadUrl(file.name, file.type);
 
-            // 3. KORVETLEN FELTÖLTÉS az Azure Blob Storage-ba (PUT kérés)
             const response = await fetch(data.uploadUrl, {
                 method: 'PUT',
                 headers: {
                     'x-ms-blob-type': 'BlockBlob',
                     'Content-Type': file.type,
                 },
-                body: file // A fájl bináris tartalma
+                body: file 
             });
 
             if (!response.ok) {
                 throw new Error("Sikertelen feltöltés az Azure Storage-ba.");
             }
-
-            // 4. A felületen a végleges Azure képlinket állítjuk be
+            
             setProfile(prev => prev ? { ...prev, picture: data.blobUrl } : null);
             alert("A kép sikeresen feltöltve!");
 

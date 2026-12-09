@@ -20,7 +20,7 @@ namespace Backend.Infrastructure.Repositories
         public async Task AddOrUpdateAsync(Like like)
         {            
             var existingLike = await _db.Likes.FirstOrDefaultAsync(l => l.Id == like.Id);
-            if (existingLike != null) //update existing like
+            if (existingLike != null) 
             {
                 existingLike.LikedUserId = like.LikedUserId;
                 existingLike.UserId = like.UserId;
@@ -30,7 +30,7 @@ namespace Backend.Infrastructure.Repositories
                 await _db.SaveChangesAsync();
                 return;
             }
-            var newlike = new DBLike //add new like to table Likes
+            var newlike = new DBLike 
             {
                 Id = Guid.NewGuid().ToString(),
                 LikedUserId = like.LikedUserId,
@@ -90,10 +90,9 @@ namespace Backend.Infrastructure.Repositories
 
         public async Task UndoLike(string userId, string likedUserId)
         {
-            //létezik a like
             var existingLike = await _db.Likes.FirstOrDefaultAsync(l => l.UserId == userId && l.LikedUserId == likedUserId);
             if (existingLike == null) return;
-            //ha a like mutual, akkor a másik mutual-ja false lesz
+            
             bool isMutual = false;
             if (existingLike.Mutual == true)
             {
@@ -109,13 +108,11 @@ namespace Backend.Infrastructure.Repositories
         }
         public async Task<List<Like>> GetMatchPair(string userId1, string userId2)
         {
-            // Lekérjük az entitásokat
             var entities = await _db.Likes
                 .Where(l => (l.UserId == userId1 && l.LikedUserId == userId2) ||
                             (l.UserId == userId2 && l.LikedUserId == userId1))
                 .ToListAsync();
 
-            // Debug log: Lássuk a konzolon, mit találtunk
             foreach (var e in entities)
             {
                 Console.WriteLine($"[DB_CHECK] Like talált: ID={e.Id}, User={e.UserId}, Liked={e.LikedUserId}, Mutual={e.Mutual}");

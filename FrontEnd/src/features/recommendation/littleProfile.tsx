@@ -1,7 +1,7 @@
 import { Button, Card, CardActions, CardContent, CardMedia, Typography } from "@mui/material";
-import { Profile } from "../../intefaces/iProfile";
 import { LikeButton } from "../../components/common/likeButton";
 import { DislikeButton } from "../../components/common/dislikeButton";
+import {Profile} from "../../interfaces/iProfile";
 
 export function LittleProfile({profile, handleLike, handleDislike}: {profile: Profile, handleLike: (id: string) => void, handleDislike: (id: string) => void}) {
     return (
@@ -29,7 +29,7 @@ export function LittleProfile({profile, handleLike, handleDislike}: {profile: Pr
                     width: '100%',
                     objectFit: 'cover',
                 }}
-                image={profile.picture || '/default-profile.png'} // Base64 prefix eltávolítva
+                image={profile.picture || '/default-profile.png'} 
             />
             <CardContent sx={{ flexGrow: 1 }}>
                 <Typography gutterBottom variant="h5" component="div">

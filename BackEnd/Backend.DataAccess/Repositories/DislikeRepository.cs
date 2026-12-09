@@ -21,7 +21,7 @@ namespace Backend.Infrastructure.Repositories
         public async Task AddOrUpdateAsync(Dislike dislike)
         {
             var existingDislike = await _db.Dislikes.FirstOrDefaultAsync(d => d.Id == dislike.Id);
-            if (existingDislike != null) //update existing like
+            if (existingDislike != null) 
             {
                 existingDislike.DislikedUserId = dislike.DislikedUserId;
                 existingDislike.UserId = dislike.UserId;
@@ -30,7 +30,7 @@ namespace Backend.Infrastructure.Repositories
                 await _db.SaveChangesAsync();
                 return;
             }
-            var newDislike = new DBDislike //add new dislike to table Dislikes
+            var newDislike = new DBDislike 
             {
                 Id = Guid.NewGuid().ToString(),
                 DislikedUserId = dislike.DislikedUserId,
@@ -63,11 +63,9 @@ namespace Backend.Infrastructure.Repositories
 
         public async Task UndoDislike(string userId, string dislikedUserId)
         {
-            //már dislikeolta korábban
             var existingDislike = _db.Dislikes.FirstOrDefault(d => d.UserId == userId && d.DislikedUserId == dislikedUserId);
             if (existingDislike != null)
             {
-                //most kell egy dislike törlése 
                 _db.Dislikes.Remove(existingDislike);
                 await _db.SaveChangesAsync();
             }

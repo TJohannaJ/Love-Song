@@ -14,8 +14,6 @@ namespace Backend.Domain.Interfaces
         Task<List<User>> GetMatchesForUser(User currentUser, List<string> likedMutualUserIds);
         Task UpdateMusicVectorAsync(string userId, string musicVector);
 
-        //login register
-
         Task<User?> FindByEmailAsync(string email);
         Task<User?> FindByRefreshTokenAsync(string refreshToken);
         Task<IdentityResult> CreateAsync(User user, string password, string spotifyToken);

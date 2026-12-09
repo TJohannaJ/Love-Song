@@ -31,10 +31,8 @@ export function RegisterForm() {
                     gap: { xs: 2, md: 4 },
                 }}
             >
-                {/* Közös Bal Oldal */}
                 <AuthBranding />
 
-                {/* Jobb oldali Register kártya */}
                 <Box
                     sx={{
                         display: 'flex',

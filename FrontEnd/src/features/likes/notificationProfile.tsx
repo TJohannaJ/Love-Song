@@ -1,10 +1,10 @@
 import { Avatar, ListItem, ListItemAvatar, ListItemText, Typography, Box } from "@mui/material";
 import React from "preact/compat";
-import { Profile } from "../../intefaces/iProfile";
 import { DislikeButton } from "../../components/common/dislikeButton";
 import { LikeButton } from "../../components/common/likeButton";
 import { UndoButton } from "../../components/common/undoButton";
 import { ProfileViewType } from "../../components/common/clickableProfileCard";
+import {Profile} from "../../interfaces/iProfile";
 
 interface NotificationProfileProps {
   profile: Profile;
@@ -35,7 +35,7 @@ export function NotificationProfile({ profile, handleLike, handleDislike, handle
         <ListItemAvatar>
             <Avatar
                 alt={profile.fullName}
-                src={profile.picture || '/public/profile-placeholder.png'} // Base64 prefix eltávolítva
+                src={profile.picture || '/public/profile-placeholder.png'} 
                 sx={{ width: 56, height: 56, mr: 2 }}
             />
         </ListItemAvatar>

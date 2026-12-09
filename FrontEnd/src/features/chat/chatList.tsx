@@ -27,7 +27,7 @@ export const ChatList = ({ matches, selectedId, onSelect, loading }: Props) => (
             ) : (
                 matches.map((match) => {
                     const isSelected = match.id === selectedId;
-                    // @ts-ignore
+                   
                     return (
                         <ListItem key={match.id} disablePadding>
                             <ListItemButton 

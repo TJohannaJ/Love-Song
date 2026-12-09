@@ -35,7 +35,6 @@ public class AiChatBot : IAiChatBot
         var currentUserId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
         var lastUserMsg = history.LastOrDefault(m => (m.Role ?? "").ToLower() == "user")?.Content ?? "";
 
-        // Dynamically extract requested count from text if present (e.g. "show me 2 profiles" -> 2)
         int requestedCount = ExtractCountFromMessage(lastUserMsg, defaultCount: 3);
 
         var options = new ChatOptions
@@ -77,7 +76,6 @@ public class AiChatBot : IAiChatBot
 
                 if (!string.IsNullOrWhiteSpace(response.Text))
                 {
-                    // If the tool was executed and returned profiles, return response
                     if (_recommendationTool.LastRecommendedProfiles.Any())
                     {
                         return new AiChatResponseDTO 
@@ -94,7 +92,6 @@ public class AiChatBot : IAiChatBot
             }
         }
 
-        // FALLBACK: Ha az LLM nem indította el a tool-t ajánlás kérésekor, közvetlenül meghívjuk a dinamikusan kinyert darabszámmal!
         if (lastUserMsg.ToLower().Contains("recommend") || lastUserMsg.ToLower().Contains("profile") || lastUserMsg.ToLower().Contains("show") || lastUserMsg.ToLower().Contains("give"))
         {
             var reply = await _recommendationTool.RecommendProfilesByBioComparison(count: requestedCount);
@@ -113,21 +110,18 @@ public class AiChatBot : IAiChatBot
         };
     }
 
-    // Segédfüggvény a darabszám kinyerésére a mondatból (pl. "2 profiles", "one profile", "10 matches")
     private static int ExtractCountFromMessage(string text, int defaultCount)
     {
         if (string.IsNullOrWhiteSpace(text)) return defaultCount;
 
         var lower = text.ToLower();
 
-        // Számszerű szavak felismerése
         if (lower.Contains("one ") || lower.EndsWith("one")) return 1;
         if (lower.Contains("two ")) return 2;
         if (lower.Contains("three ")) return 3;
         if (lower.Contains("four ")) return 4;
         if (lower.Contains("five ")) return 5;
 
-        // Számjegyek keresése a szövegben (pl. "2", "5", "10")
         var match = Regex.Match(text, @"\b(\d+)\b");
         if (match.Success && int.TryParse(match.Value, out int count))
         {

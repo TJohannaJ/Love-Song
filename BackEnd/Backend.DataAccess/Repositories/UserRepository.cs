@@ -61,45 +61,37 @@ namespace Backend.Infrastructure.Repositories
 
         public async Task<List<User>> GetRecommendationsForUser(User currentUser, List<string> likedUserIds, List<string> dislikedUserIds)
         {
-            // 1. Felhasználó szűrési preferenciáinak betöltése
             var userPref = await _db.UserPreferences.FirstOrDefaultAsync(p => p.UserId == currentUser.Id);
 
-            // Alap lekérdezés: Saját magunk kizárása
             var query = _db.Users
                 .Include(u => u.TopSongs)
                     .ThenInclude(ts => ts.Song)
                 .Where(u => u.Id != currentUser.Id);
 
-            // Like-olt felhasználók kizárása (ha van a listában elem)
             if (likedUserIds != null && likedUserIds.Any())
             {
                 query = query.Where(u => !likedUserIds.Contains(u.Id));
             }
 
-            // Dislike-olt felhasználók kizárása (ha van a listában elem)
             if (dislikedUserIds != null && dislikedUserIds.Any())
             {
                 query = query.Where(u => !dislikedUserIds.Contains(u.Id));
             }
 
-            // 2. Szűrők alkalmazása a preferenciák alapján
             if (userPref != null)
             {
-                // Nemi preferencia szűrése (kis-/nagybetű függetlenül)
                 if (!string.IsNullOrWhiteSpace(userPref.Gender) && !userPref.Gender.Equals("all", StringComparison.OrdinalIgnoreCase))
                 {
                     var targetGender = userPref.Gender.ToLower();
                     query = query.Where(u => u.Gender.ToLower() == targetGender);
                 }
 
-                // Város szűrése (ha meg van adva, tartalmazza-e a megadott nevet)
                 if (!string.IsNullOrWhiteSpace(userPref.City))
                 {
                     var targetCity = userPref.City.Trim().ToLower();
                     query = query.Where(u => u.City.ToLower().Contains(targetCity));
                 }
 
-                // Életkor szűrése BirthDate alapján
                 var today = DateTime.Today;
                 var minBirthDate = today.AddYears(-userPref.MaxAge - 1);
                 var maxBirthDate = today.AddYears(-userPref.MinAge);
@@ -109,7 +101,6 @@ namespace Backend.Infrastructure.Repositories
 
             var candidateUsers = await query.Take(50).ToListAsync();
 
-            // Current user top dalai
             var currentUserTopSongs = await _db.UserTopSongs
                 .Include(ts => ts.Song)
                 .Where(ts => ts.UserId == currentUser.Id)
@@ -118,7 +109,6 @@ namespace Backend.Infrastructure.Repositories
             var currentUserTrackIds = currentUserTopSongs.Select(ts => ts.SpotifyTrackId).ToHashSet();
             double[]? currentUserVector = CalculateAverageVector(currentUserTopSongs.Select(ts => ts.Song));
 
-            // 3. Közös dal szűrő (ha a userPref.CommonSongOnly be van kapcsolva)
             if (userPref != null && userPref.CommonSongOnly)
             {
                 candidateUsers = candidateUsers
@@ -129,7 +119,6 @@ namespace Backend.Infrastructure.Repositories
             var result = candidateUsers
                 .Select(u =>
                 {
-                    // Közös dalok kigyűjtése
                     var commonSongs = u.TopSongs
                         .Where(ts => currentUserTrackIds.Contains(ts.SpotifyTrackId))
                         .Select(ts => new Song
@@ -150,7 +139,6 @@ namespace Backend.Infrastructure.Repositories
                     double similarityScore = CalculateSimilarity(currentUserVector, targetUserVector);
                     double finalScore = similarityScore + (commonSongs.Count * 0.25);
 
-                    // DBUser mapping + ajánlóspecifikus mezők beállítása
                     var mappedUser = MapToDomain(u)!;
                     mappedUser.CommonSongs = commonSongs;
                     mappedUser.MatchScore = finalScore;
@@ -178,7 +166,6 @@ namespace Backend.Infrastructure.Repositories
             if (!string.IsNullOrEmpty(model.FullName))
                 user.FullName = model.FullName;
     
-            // JAVÍTÁS: Ha a DTO-ban (model.PictureUrl) érkezik a közvetlen Azure URL, elmentjük azt is!
             if (!string.IsNullOrEmpty(model.Picture))
             {
                 user.PictureUrl = model.Picture;
@@ -198,7 +185,7 @@ namespace Backend.Infrastructure.Repositories
                 user.LongIntro = model.LongIntro;
 
             _db.Users.Update(user);
-            await _db.SaveChangesAsync(); // Most már az új Azure URL mentődik el az adatbázisba!
+            await _db.SaveChangesAsync(); 
         }
 
         public async Task UpdateMusicVectorAsync(string userId, string musicVector)
@@ -211,7 +198,6 @@ namespace Backend.Infrastructure.Repositories
             }
         }        
 
-        // --- LOGIN & REGISTER ---
 
         public async Task<User?> FindByEmailAsync(string email)
         {
@@ -320,7 +306,6 @@ namespace Backend.Infrastructure.Repositories
             return await _userManager.UpdateAsync(dbUser);
         }
 
-        // --- SEGÉDFÜGGVÉNYEK ---
 
         private User? MapToDomain(DBUser? dbUser)
         {

@@ -1,6 +1,6 @@
 ﻿namespace Backend.Domain.DTOs
 {
-    public class ProfileDTO //ProfileCard-okhoz
+    public class ProfileDTO 
     {
         public string Id { get; set; }
         public string FullName { get; set; }

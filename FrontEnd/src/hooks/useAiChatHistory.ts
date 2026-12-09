@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChatMessage } from "../intefaces/iChatMessage";
+import {ChatMessage} from "../interfaces/iChatMessage";
 
 const STORAGE_KEY = "lovesong_ai_chat_history";
 

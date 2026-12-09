@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Fab, Paper, Box } from "@mui/material";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { aiService } from '../../services/aiService';
-import { socialService } from '../../services/socialService'; // <-- A pontos szerviz importálása!
+import { socialService } from '../../services/socialService';
 import { useAiChatHistory } from "../../hooks/useAiChatHistory";
 import {ChatMessage} from "../../interfaces/iChatMessage";
 import {AiChatHeader} from "../../features/aiChat/aiChatHeader";
@@ -45,7 +45,6 @@ export function AiChatWidget() {
         }
     };
 
-    // LIKE / DISLIKE KEZELÉSE A WIDGETBEN A SOCIALSERVICE HÍVÁSOKKAL
     const handleProfileInteraction = async (profileId: string, type: 'like' | 'dislike' | 'undo') => {
         try {
             if (type === 'like') {

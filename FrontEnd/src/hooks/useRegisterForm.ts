@@ -7,7 +7,6 @@ export const useRegisterForm = () => {
     const navigate = useNavigate();
 
     const onSubmit = async (data: any) => {
-        // A confirmPassword-öt nem küldjük a backendnek
         const { confirmPassword, ...registerData } = data;
         
         try {
@@ -26,6 +25,6 @@ export const useRegisterForm = () => {
         register,
         handleSubmit: handleSubmit(onSubmit),
         errors,
-        watch, // Szükséges a jelszó ellenőrzéshez
+        watch,
     };
 };

@@ -58,7 +58,6 @@ namespace Backend.Infrastructure.Repositories
                 if (gender != null)
                     existingPref.Gender = gender;
 
-                // Ha üres string érkezik, állítsuk null-ra az adatbázisban
                 if (city != null)
                     existingPref.City = string.IsNullOrWhiteSpace(city) ? null : city;
 

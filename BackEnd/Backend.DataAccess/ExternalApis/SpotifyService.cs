@@ -41,7 +41,6 @@ namespace Backend.Infrastructure.ExternalApis
             var redirectUri = Uri.EscapeDataString(_configuration["Spotify:RedirectUri"]);
             var scopes = Uri.EscapeDataString("user-top-read");
 
-            // show_dialog=true felvétele a fiókváltási/újra-engedélyezési felület kikényszerítésére
             return $"https://accounts.spotify.com/authorize?response_type=code&client_id={clientId}&scope={scopes}&redirect_uri={redirectUri}&state={userId}&show_dialog=true";
         }
 
@@ -69,10 +68,8 @@ namespace Backend.Infrastructure.ExternalApis
                 var dto = JsonSerializer.Deserialize<SpotifyTokenResponseDTO>(raw);
                 if (dto == null || string.IsNullOrEmpty(dto.AccessToken)) return false;
 
-                // 1. Tokenek mentése
                 await _tokenRepo.StoreTokensAsync(userId, dto.AccessToken, dto.RefreshToken, dto.ExpiresIn);
 
-                // 2. Bejelentkezési szinkronizálás indítása (letöltés + DB mentés)
                 await SyncUserTopTracksAsync(userId);
 
                 return true;
@@ -84,13 +81,11 @@ namespace Backend.Infrastructure.ExternalApis
             }
         }
 
-        // Adatbázisban lévő mentett dalok beolvasása (Gyors nézet)
         public async Task<IEnumerable<Song>> GetSavedUserTopSongsAsync(string userId)
         {
             return await _songRepo.GetUserTopSongsAsync(userId);
         }
 
-        // Spotify API-ból letöltés és elmentés az adatbázisba
         public async Task<bool> SyncUserTopTracksAsync(string userId, int limit = 10)
         {
             var accessToken = await _tokenRepo.GetAccessTokenAsync(userId);
@@ -144,17 +139,14 @@ namespace Backend.Infrastructure.ExternalApis
 
                     var artist = string.Join(", ", artistsList);
 
-                    // --- SONG ENTITY ELŐÁLLÍTÁSA DEEZER FALLBACK-KEL ÉS ESSENTIA ANALÍZISSEL ---
                     var domainSong = await CreateSongEntityAsync(trackId, title, artist, previewUrl);
 
                     songsWithRank.Add((domainSong, currentRank));
                     currentRank++;
                 }
 
-                // 1. Dalok és felhasználói top dal kapcsolatok elmentése
                 await _songRepo.SaveUserTopSongsAsync(userId, songsWithRank);
 
-                // 2. MusicVector kiszámítása és frissítése az UserRepository segítségével
                 var validSongs = songsWithRank.Select(s => s.Song).Where(s => s.Valence > 0 || s.Energy > 0).ToList();
                 if (validSongs.Any())
                 {
@@ -166,7 +158,6 @@ namespace Backend.Infrastructure.ExternalApis
 
                     string musicVector = $"{avgValence:F4},{avgEnergy:F4},{avgDanceability:F4},{avgAcousticness:F4},{avgBpm:F4}";
 
-                    // IUserRepository hívás a tiszta architektúra megtartása érdekében
                     await _userRepo.UpdateMusicVectorAsync(userId, musicVector);
                 }
 
@@ -179,7 +170,6 @@ namespace Backend.Infrastructure.ExternalApis
             }
         }
 
-        // FŐ METÓDUS: Előállítja a Song entitást Deezer fallback-kel és Essentia elemzéssel
         public async Task<Song> CreateSongEntityAsync(string spotifyTrackId, string title, string artist, string? spotifyPreviewUrl)
         {
             var song = new Song
@@ -190,7 +180,6 @@ namespace Backend.Infrastructure.ExternalApis
                 PreviewUrl = spotifyPreviewUrl
             };
 
-            // 1. Ha a Spotify nem adott preview_url-t, megpróbáljuk lekérni a Deezer-ről
             if (string.IsNullOrEmpty(song.PreviewUrl))
             {
                 song.PreviewUrl = await FetchDeezerPreviewUrlAsync(artist, title);
@@ -200,7 +189,6 @@ namespace Backend.Infrastructure.ExternalApis
             {
                 Console.WriteLine($"[Warning] Nincs Preview URL a dalhoz: {song.Artist} - {song.Title}");
             }
-            // 2. Ha van működő Preview URL-ünk, elemezzük az Essentiával
             if (!string.IsNullOrEmpty(song.PreviewUrl))
             {
                 var analysis = await FetchEssentiaAnalysisAsync(song.PreviewUrl);
@@ -217,7 +205,6 @@ namespace Backend.Infrastructure.ExternalApis
             return song;
         }
 
-        // Segédfüggvény 1: Deezer Preview URL lekérése (Free fallback)
         private async Task<string?> FetchDeezerPreviewUrlAsync(string artist, string title)
         {
             try
@@ -225,7 +212,6 @@ namespace Backend.Infrastructure.ExternalApis
                 var primaryArtist = artist.Split(',')[0].Trim();
                 var cleanTitle = title.Split('-')[0].Split('(')[0].Trim();
 
-                // Tiszta összetett keresés (pl. "Daft Punk One More Time")
                 string query = Uri.EscapeDataString($"{primaryArtist} {cleanTitle}");
                 string url = $"https://api.deezer.com/search?q={query}";
 
@@ -238,7 +224,6 @@ namespace Backend.Infrastructure.ExternalApis
                     if (!string.IsNullOrEmpty(preview)) return preview;
                 }
 
-                // Fallback csak a tisztított címre
                 string fallbackQuery = Uri.EscapeDataString(cleanTitle);
                 var fallbackResponse = await _httpClient.GetFromJsonAsync<JsonObject>($"https://api.deezer.com/search?q={fallbackQuery}");
                 var fallbackData = fallbackResponse?["data"]?.AsArray();
@@ -251,7 +236,6 @@ namespace Backend.Infrastructure.ExternalApis
             }
         }
 
-        // Segédfüggvény 2: Essentia elemzés lekérése a FastAPI szolgáltatástól
         private async Task<EssentiaFeaturesDTO?> FetchEssentiaAnalysisAsync(string previewUrl)
         {
             try

@@ -70,7 +70,7 @@ namespace BackEnd.Controllers
             try
             {
                 var result = await _userService.GenerateBioWithAiAsync(userId, dto, ct);
-                return Ok(result); // Visszaadja a { shortIntro, longIntro } párhuzamosan
+                return Ok(result); 
             }
             catch (Exception ex)
             {

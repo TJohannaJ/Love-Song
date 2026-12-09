@@ -29,7 +29,6 @@ namespace Backend.IntegrationTests.Hubs
                 })
                 .Build();
 
-            // Jelentősen módosítva: A SignalR csatlakozás HttpRequestException-t dob 401 Unauthorized státuszkóddal
             var exception = await Assert.ThrowsAsync<HttpRequestException>(async () => await connection.StartAsync());
             Assert.Contains("401", exception.Message);
         }
@@ -95,7 +94,6 @@ namespace Backend.IntegrationTests.Hubs
                 }
             }
 
-            // 2. Kapcsolat felépítése
             var connection = new HubConnectionBuilder()
                 .WithUrl("http://localhost/chathub", options =>
                 {
@@ -112,7 +110,6 @@ namespace Backend.IntegrationTests.Hubs
             connection.On<MessageDTO>("MessageSent", message => messageSentTcs.TrySetResult(message));
             connection.On<string>("Error", errorMsg => errorTcs.TrySetResult(errorMsg));
 
-            // 3. Üzenet küldése a Hubnak
             var request = new SendMessageRequestDTO 
             { 
                 ReceiverId = receiverId, 
@@ -120,7 +117,6 @@ namespace Backend.IntegrationTests.Hubs
             };
             await connection.InvokeAsync("SendMessage", request);
 
-            // 4. Eredmény ellenőrzése
             var completedTask = await Task.WhenAny(messageSentTcs.Task, errorTcs.Task, Task.Delay(5000));
             Assert.NotEqual(Task.Delay(5000), completedTask);
             
