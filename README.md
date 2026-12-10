@@ -10,7 +10,7 @@ Zenehallgatás alapú társkereső, fullstack webalkalmazás React és .NET alap
 - **Node.js** (az `npm`-hez) a kliensoldalhoz (npm: '11.19.1', node: '24.22.3' verziókkal biztosan működik).
 - **Docker** az Essentia mikroszolgáltatáshoz.
 - **Microsoft SQL Server 2022** (vagy konténerizált változata). A repóban lévő alapértelmezett kapcsolat egy privát Azure adatbázisra mutat, amit nem érsz el, szóval használj helyi SQL Servert.
-- **Spotify**, **Groq**, **Resend** és **Azure Blob Storage** fiókok és API kulcsok a teljes funkcionalitáshoz.
+- **Spotify**, **Groq** és **Resend** fiókok és API kulcsok a teljes funkcionalitáshoz.
 
 ### 1. Konfiguráció kitöltése (`appsettings.json`)
 
@@ -18,7 +18,7 @@ Nyisd meg a `BackEnd/WebApi/appsettings.json` fájlt. Minden érték `insert_you
 
 - `ConnectionStrings:DefaultConnection` – a saját SQL Serveredre mutasson.
 - `JWT:Secret` – tetszőleges hosszú, véletlenszerű karakterlánc.
-- `Spotify`, `Groq`, `Resend`, `AzureBlobStorage` – saját kulcsaid (bejelentkezés, zenék, AI, e-mail, képek).
+- `Spotify`, `Groq`, `Resend` – saját kulcsaid.
 Helyi, Dockerben futó SQL Serverhez a `DefaultConnection` legyen:
 
 ```
