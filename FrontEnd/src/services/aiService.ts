@@ -1,6 +1,6 @@
 import api from '../api/axiosInstance';
-import { ChatMessage } from "../intefaces/iChatMessage";
-import { Profile } from "../intefaces/iProfile";
+import {ChatMessage} from "../interfaces/iChatMessage";
+import {Profile} from "../interfaces/iProfile";
 
 export interface ChatRequest {
     history: ChatMessage[];
@@ -8,7 +8,7 @@ export interface ChatRequest {
 
 export interface ChatResponse {
     reply: string;
-    profiles?: Profile[]; // <-- ÚJ: A backendről érkező profilok
+    profiles?: Profile[]; 
 }
 
 export const aiService = {

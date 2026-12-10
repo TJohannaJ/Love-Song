@@ -22,8 +22,7 @@ public class Program
     public static void Main(string[] args)
     {    
         var builder = WebApplication.CreateBuilder(args);
-
-        // Add services to the container.        
+     
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
 
@@ -49,13 +48,11 @@ public class Program
         });
         builder.Services.AddTransient<IEmailService, EmailService>();
 
-        // --- AI SZOLGÁLTATÁS REGISZTRÁCIÓ (Groq API) ---
         builder.Services.AddSingleton<IChatClient>(sp =>
         {
             var apiKey = builder.Configuration["Groq:ApiKey"] 
                          ?? throw new InvalidOperationException("Groq API key hiányzik!");
 
-            // Próbáld ki ezt az ultragyors modellt, ha a 70b-re nem ad hozzáférést a kulcsod:
             return new GroqChatClient(apiKey, "openai/gpt-oss-120b");
         });
         
@@ -64,8 +61,6 @@ public class Program
         builder.Services.AddScoped<FAQTool>();
         builder.Services.AddScoped<SemanticRecommendationTool>();
         builder.Services.AddScoped<IAiChatBot, AiChatBot>();
-        
-        // -------------------------------------------------------------
         
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<ILikeRepository, LikeRepository>();
@@ -159,7 +154,6 @@ public class Program
     }
 }
 
-// --- JAVÍTOTT GROQ CHAT CLIENT IMPLEMENTÁCIÓ ---
 public class GroqChatClient : IChatClient
 {
     private readonly ChatClient _chatClient;

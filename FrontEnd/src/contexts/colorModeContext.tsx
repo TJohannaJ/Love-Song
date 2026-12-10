@@ -15,13 +15,11 @@ const ColorModeContext = createContext<ColorModeContextType>({
 export const useColorMode = () => useContext(ColorModeContext);
 
 export const ColorModeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Kezdeti állapot kiolvasása a localStorage-ból (ha nincs elmentve, 'light' lesz az alapértelmezett)
   const [mode, setMode] = useState<'light' | 'dark'>(() => {
     const savedMode = localStorage.getItem('themeMode');
     return (savedMode === 'dark' || savedMode === 'light') ? savedMode : 'light';
   });
 
-  // Amikor a mode változik, elmentjük a localStorage-ba
   useEffect(() => {
     localStorage.setItem('themeMode', mode);
   }, [mode]);
@@ -62,7 +60,6 @@ export const ColorModeProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                 },
               }
             : {
-                // Nagyon sötétkék háttér sötét mód esetén
                 background: {
                   default: '#0a0e1a',
                   paper: '#121829',

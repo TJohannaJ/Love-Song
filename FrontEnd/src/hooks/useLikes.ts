@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
-import { Profile } from "../intefaces/iProfile";
 import { socialService } from "../services/socialService";
+import {Profile} from "../interfaces/iProfile";
 
 export type LikeTab = 'likes' | 'likedYou' | 'dislikes';
 
@@ -31,8 +31,6 @@ export const useLikes = () => {
         setProfiles((prev) => prev?.filter(p => p.id !== id) ?? []);
     };
 
-    // --- Új interakciós logikák a Swagger alapján ---
-
     const handleAcceptLike = async (id: string) => {
         try {
             await socialService.acceptLike(id);
@@ -53,7 +51,6 @@ export const useLikes = () => {
 
     const handleUndo = async (id: string) => {
         try {
-            // Eldöntjük, melyik visszavonást kell hívni a jelenlegi tab alapján
             if (activeTab === 'likes') {
                 await socialService.undoLike(id);
             } else if (activeTab === 'dislikes') {

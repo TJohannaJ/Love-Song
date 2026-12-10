@@ -61,7 +61,6 @@ namespace Backend.Domain.Services
             return await _userRepo.GetDislikesForUser(currentUser, dislikedUserIds);
         }
 
-        // --- PREFERENCIA METÓDUSOK ---
 
         public async Task<UserPreference?> GetUserPreference(string userId)
         {

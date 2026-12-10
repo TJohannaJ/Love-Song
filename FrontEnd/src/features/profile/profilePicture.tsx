@@ -10,7 +10,7 @@ export const ProfilePicture = ({ picture, onPictureChange }: Props) => (
         <CardMedia
             component="img"
             alt="Profile Picture"
-            image={picture || '/public/profile-placeholder.png'} // Közvetlenül a Blob URL használata
+            image={picture || '/public/profile-placeholder.png'} 
             sx={{ width: 300, height: 300, objectFit: 'cover' }}
         />
         <Button

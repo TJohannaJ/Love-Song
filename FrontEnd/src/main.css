@@ -14,14 +14,13 @@
     -webkit-text-size-adjust: 100%;
 }
 
-/* Teljes ablak fixálása görgetés nélkül */
 html, body, #root, #app {
     height: 100vh;
     width: 100vw;
     margin: 0;
     padding: 0;
     background-color: #f1f2f4;
-    overflow: hidden; /* Szigorúan kikapcsolja az oldal szintű görgetést */
+    overflow: hidden; 
     box-sizing: border-box;
 }
 
@@ -38,7 +37,6 @@ body {
     background-color: #f1f2f4;
 }
 
-/* Külön stílus a görgethető paneleknek (például a RegisterForm kártyának) */
 .auth-scroll-panel {
     scrollbar-width: thin;
     scrollbar-color: #a8abb2 #e2e3e6;
@@ -69,7 +67,6 @@ body {
     background: #858891;
 }
 
-/* Képek globális margójának tisztázása, hogy ne tolja el az elrendezést */
 img {
     margin-bottom: 0;
 }

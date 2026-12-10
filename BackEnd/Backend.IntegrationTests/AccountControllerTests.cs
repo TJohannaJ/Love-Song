@@ -19,7 +19,7 @@ namespace Backend.IntegrationTests.Controllers
         {
             var registerDto = new RegisterDTO 
             { 
-                Email = $"test_{Guid.NewGuid()}@example.com", // Egyedi email a futtatásokhoz
+                Email = $"test_{Guid.NewGuid()}@example.com", 
                 Password = "Password123!", 
                 FullName = "Test User",
                 City = "Budapest",
@@ -49,7 +49,6 @@ namespace Backend.IntegrationTests.Controllers
         [Fact]
         public async Task Login_ValidCredentials_ReturnsOk()
         {
-            // 1. Létrehozunk egy usert a teszthez
             var email = $"login_{Guid.NewGuid()}@example.com";
             var password = "Password123!";
             await _client.PostAsJsonAsync("/account/register", new RegisterDTO 
@@ -62,7 +61,6 @@ namespace Backend.IntegrationTests.Controllers
                 BirthDate = new DateTime(2000, 1, 1)
             });
 
-            // 2. Megpróbálunk belépni vele
             var loginDto = new LoginDTO { Email = email, Password = password };
             var response = await _client.PostAsJsonAsync("/account/login", loginDto);
 

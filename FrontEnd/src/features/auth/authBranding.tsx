@@ -23,7 +23,6 @@ export function AuthBranding() {
                 position: 'relative',
             }}
         >
-            {/* Logó és Cím egymás mellett */}
             <Box
                 sx={{
                     display: 'flex',
@@ -87,8 +86,7 @@ export function AuthBranding() {
                 Find your love through your favourite songs!
             </Typography>
 
-            {/* Bal alsó sarokban lévő gomb */}
-            <Tooltip title={isDarkMode ? 'Világos mód' : 'Sötét mód'}>
+            <Tooltip title={isDarkMode ? 'Light Mode' : 'Dark Mode'}>
                 <IconButton
                     onClick={toggleColorMode}
                     sx={{

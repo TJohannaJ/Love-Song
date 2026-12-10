@@ -11,10 +11,9 @@ export const useLoginForm = () => {
     const onSubmit = async (data: any) => {
         try {
             const response = await authService.login(data);
-            // A backend válasza: { accessToken: "...", refreshToken: "..." }
             const { accessToken, refreshToken } = response.data;
 
-            login(accessToken, refreshToken); // Itt az accessToken-t adjuk át
+            login(accessToken, refreshToken); 
             setOpenDrawer(true);
             navigate('/', { replace: true });
         } catch (error: any) {

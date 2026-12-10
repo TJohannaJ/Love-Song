@@ -31,10 +31,8 @@ export function LoginForm() {
                     gap: { xs: 2, md: 4 },
                 }}
             >
-                {/* Közös Bal Oldal */}
                 <AuthBranding />
 
-                {/* Jobb oldali Login kártya */}
                 <Box
                     sx={{
                         display: 'flex',

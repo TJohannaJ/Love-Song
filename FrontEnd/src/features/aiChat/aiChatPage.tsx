@@ -3,7 +3,7 @@ import { Box, Paper, Typography, Avatar, Container, useTheme, IconButton, Toolti
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import { aiService } from "../../services/aiService";
-import { socialService } from "../../services/socialService"; // <-- A pontos szerviz importálása!
+import { socialService } from "../../services/socialService"; 
 import { useAiChatHistory } from "../../hooks/useAiChatHistory";
 import {ChatMessage} from "../../interfaces/iChatMessage";
 import {AiChatMessageList} from "./aiChatMessageList";
@@ -45,7 +45,6 @@ export function AiChatPage() {
         }
     };
 
-    // LIKE / DISLIKE KEZELÉSE A SOCIALSERVICE HÍVÁSOKKAL
     const handleProfileInteraction = async (profileId: string, type: 'like' | 'dislike' | 'undo') => {
         try {
             if (type === 'like') {
@@ -56,7 +55,6 @@ export function AiChatPage() {
                 await socialService.undoDislike(profileId);
             }
 
-            // Profil kártya eltávolítása az üzenetből az interakció után
             setMessages(prev => prev.map(msg => {
                 if (msg.profiles) {
                     return {

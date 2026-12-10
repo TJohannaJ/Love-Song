@@ -56,7 +56,6 @@ namespace Backend.Domain.Services
             var token = CreateToken(authClaims);
             var refreshToken = GenerateRefreshToken();
 
-            // Különválasztott hívás: Csak a tokent mentjük az AspNetUserTokens táblába
             await _userRepo.SetRefreshTokenAsync(user, refreshToken, DateTime.Now.AddDays(7));
 
             return new
@@ -73,7 +72,6 @@ namespace Backend.Domain.Services
             if (string.IsNullOrEmpty(tokenDTO.RefreshToken))
                 return null;
 
-            // A repository az AspNetUserTokens-ben keres
             var user = await _userRepo.FindByRefreshTokenAsync(tokenDTO.RefreshToken);
 
             if (user == null)
@@ -88,7 +86,6 @@ namespace Backend.Domain.Services
             var newAccessToken = CreateToken(authClaims);
             var newRefreshToken = GenerateRefreshToken();
 
-            // Csak a tokenek frissítése az új adatokkal
             await _userRepo.SetRefreshTokenAsync(user, newRefreshToken, DateTime.Now.AddDays(7));
 
             return new
@@ -120,12 +117,10 @@ namespace Backend.Domain.Services
 
         public async Task<object?> RefreshTokenAsync(TokenRequestDTO model)
         {
-            // 1. Megkeressük a felhasználót a refresh token alapján
             var user = await _userRepo.FindByRefreshTokenAsync(model.RefreshToken);
 
             if (user == null) return null;
 
-            // 2. Új Claims lista összeállítása (mint a Login-nál)
             var authClaims = new List<Claim>
                 {
                     new Claim(ClaimTypes.Name, user.Email),
@@ -133,11 +128,9 @@ namespace Backend.Domain.Services
                     new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 };
 
-            // 3. Új tokenek generálása
             var newAccessToken = CreateToken(authClaims);
             var newRefreshToken = GenerateRefreshToken();
 
-            // 4. Az új refresh token elmentése az adatbázisba
             await _userRepo.SetRefreshTokenAsync(user, newRefreshToken, DateTime.Now.AddDays(7));
 
             return new

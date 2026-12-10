@@ -53,20 +53,16 @@ public class SemanticRecommendationTool
             return "No profile recommendations available right now based on your general settings.";
         }
 
-        // 1. PONTOS SZŰRÉS A FELHASZNÁLÓI PARAMÉTEREK ALAPJÁN
         var filteredCandidates = candidates.Where(c =>
         {
-            // Életkor szűrés
             if (minAge.HasValue && c.Age < minAge.Value) return false;
             if (maxAge.HasValue && c.Age > maxAge.Value) return false;
 
-            // Nem szűrés (kis/nagybetű függetlenül)
             if (!string.IsNullOrWhiteSpace(gender))
             {
                 var targetGender = gender.Trim().ToLower();
                 var userGender = (c.Gender ?? "").Trim().ToLower();
                 
-                // Kezeljük a magyar/angol megfelelőket is
                 if (targetGender.StartsWith("nő") || targetGender.StartsWith("fem"))
                 {
                     if (!userGender.StartsWith("female") && !userGender.StartsWith("nő") && !userGender.StartsWith("woman")) return false;
@@ -77,14 +73,12 @@ public class SemanticRecommendationTool
                 }
             }
 
-            // Város szűrés
             if (!string.IsNullOrWhiteSpace(city))
             {
                 if (string.IsNullOrWhiteSpace(c.City) || !c.City.Contains(city, StringComparison.OrdinalIgnoreCase))
                     return false;
             }
 
-            // Kötelező közös dal szűrés
             if (requireCommonSong)
             {
                 var hasCommonSong = currentUser.CommonSongs != null && c.CommonSongs != null &&
@@ -103,8 +97,7 @@ public class SemanticRecommendationTool
             return $"No matching profiles found with the requested criteria (Age: {minAge}-{maxAge}, Gender: {gender ?? "any"}, City: {city ?? "any"}, Must have common song: {requireCommonSong}).";
         }
 
-        // 2. RANGSOROLÁS A BIO ÉS ZENEI HASONLÓSÁGI PONTSZÁM ALAPJÁN
-        var requestedCount = Math.Max(1, count); // Legalább 1 elem
+        var requestedCount = Math.Max(1, count); 
 
         var rankedCandidates = filteredCandidates
             .Select(candidate => new
@@ -113,16 +106,14 @@ public class SemanticRecommendationTool
                 Score = CalculateSimilarityScore(currentUser, candidate),
                 MatchReason = GetMatchReason(currentUser, candidate)
             })
-            .OrderByDescending(x => x.Score) // A leghasonlóbbak az élre
-            .Take(requestedCount)           // PONTOSAN A KÉRT DARABSZÁMOT TARTJUK MEG
+            .OrderByDescending(x => x.Score) 
+            .Take(requestedCount)         
             .ToList();
 
         var topCandidates = rankedCandidates.Select(x => x.User).ToList();
 
-        // Kézi mapper a DTO-ra
         LastRecommendedProfiles = topCandidates.Select(MapToProfileDto).ToList();
 
-        // Személyre szabott szöveges válasz összeállítása
         var candidateList = rankedCandidates.Select((item, index) =>
         {
             var u = item.User;
@@ -133,7 +124,6 @@ public class SemanticRecommendationTool
         return $"Here are the top {topCandidates.Count} profile(s) matching your criteria:\n\n{string.Join("\n\n", candidateList)}";
     }
 
-    // Kiszámítja a két profil közötti hasonlósági pontszámot
     private double CalculateSimilarityScore(User user1, User user2)
     {
         double score = 0;
@@ -144,18 +134,15 @@ public class SemanticRecommendationTool
         var words1 = ExtractMeaningfulWords(bio1);
         var words2 = ExtractMeaningfulWords(bio2);
 
-        // A) Közös szavak száma a bio-ban (+2 pont / szó)
         var sharedWords = words1.Intersect(words2, StringComparer.OrdinalIgnoreCase).ToList();
         score += sharedWords.Count * 2.0;
 
-        // B) Jaccard hasonlóság (Közös szavak / Összes egyedi szó aránya)
         var totalUniqueWords = words1.Union(words2, StringComparer.OrdinalIgnoreCase).Count();
         if (totalUniqueWords > 0)
         {
             score += ((double)sharedWords.Count / totalUniqueWords) * 5.0;
         }
 
-        // C) Közös Spotify előadók/dalok (+3 pont / előadó)
         if (user1.CommonSongs != null && user2.CommonSongs != null)
         {
             var commonArtists = user1.CommonSongs

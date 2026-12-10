@@ -14,7 +14,6 @@ namespace Backend.Infrastructure.Persistence
         {
             base.OnModelCreating(modelBuilder);
 
-            // --- LIKES KONFIGURÁCIÓ ---
             modelBuilder.Entity<DBLike>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -31,7 +30,6 @@ namespace Backend.Infrastructure.Persistence
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-            // --- DISLIKES KONFIGURÁCIÓ ---
             modelBuilder.Entity<DBDislike>(entity =>
             {
                 entity.HasKey(e => e.Id);
@@ -74,10 +72,8 @@ namespace Backend.Infrastructure.Persistence
                       .OnDelete(DeleteBehavior.NoAction);
             });
 
-            // --- USER TOP SONGS (N:M Kapcsolótábla) KONFIGURÁCIÓ ---
             modelBuilder.Entity<DBUserTopSong>(entity =>
             {
-                // Összetett elsődleges kulcs (UserId + SpotifyTrackId)
                 entity.HasKey(uts => new { uts.UserId, uts.SpotifyTrackId });
 
                 entity.HasOne(uts => uts.User)
@@ -91,7 +87,6 @@ namespace Backend.Infrastructure.Persistence
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-            // --- USER PREFERENCES (1:1 Kapcsolat) KONFIGURÁCIÓ ---
             modelBuilder.Entity<DBUserPreference>(entity =>
             {
                 entity.HasKey(p => p.UserId);

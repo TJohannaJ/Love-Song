@@ -2,9 +2,9 @@ import * as React from 'react';
 import ButtonBase from '@mui/material/ButtonBase';
 import Dialog from '@mui/material/Dialog';
 import { DetailedProfile } from './detailedProfile';
-import { Profile } from '../../intefaces/iProfile';
 import { NotificationProfile } from '../../features/likes/notificationProfile';
 import { LittleProfile } from '../../features/recommendation/littleProfile';
+import {Profile} from "../../interfaces/iProfile";
 
 export type ProfileViewType = 'notification' | 'little' | 'likeHistory' | 'dislikeHistory';
 

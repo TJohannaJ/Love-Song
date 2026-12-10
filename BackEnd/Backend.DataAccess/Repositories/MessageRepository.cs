@@ -33,10 +33,9 @@ namespace Backend.Infrastructure.Repositories
         }
         public async Task<IEnumerable<Message>> GetByLikeIdAsync(string likeId)
         {
-            // Olyan üzeneteket keresünk, ahol a megadott ID vagy az első, vagy a második LikeId helyen szerepel
             return await _context.Messages
                 .Where(m => m.LikeId1 == likeId || m.LikeId2 == likeId)
-                .OrderBy(m => m.CreatedAt) // Fontos az időrend!
+                .OrderBy(m => m.CreatedAt) 
                 .Select(m => new Message
                 {
                     Id = m.Id,

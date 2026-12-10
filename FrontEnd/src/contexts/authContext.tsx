@@ -14,7 +14,6 @@ interface AuthContextType {
 const AuthContext = React.createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Állapot a tokennek
   const [token, setToken] = React.useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem('token');
@@ -47,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = React.useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
-    setToken(null); // Töröljük a state-et
+    setToken(null); 
     setIsLoggedIn(false);
     setOpenDrawer(false);
   }, []);

@@ -5,7 +5,7 @@ import SendIcon from "@mui/icons-material/Send";
 interface AiChatInputProps {
     onSend: (message: string) => void;
     loading: boolean;
-    isFullPage?: boolean; // <-- ÚJ PROP
+    isFullPage?: boolean; 
 }
 
 export function AiChatInput({ onSend, loading, isFullPage = false }: AiChatInputProps) {
@@ -30,7 +30,6 @@ export function AiChatInput({ onSend, loading, isFullPage = false }: AiChatInput
                 gap: 1.5,
                 alignItems: "center",
                 backgroundColor: theme.palette.background.paper,
-                // Ha teljes oldalon van, mind a 4 sarka kerekített, egyébként csak az alja
                 borderRadius: isFullPage ? "16px" : "0 0 16px 16px",
                 borderTop: isFullPage ? "none" : `1px solid ${theme.palette.divider}`,
             }}

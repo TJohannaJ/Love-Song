@@ -22,34 +22,29 @@ namespace Backend.Domain.Services
         }
         public async Task LikeUser(string userId, string likedUserId)
         {
-            // A like és a dislike kölcsönösen kizárják egymást.
-            await _dislikeRepo.UndoDislike(userId, likedUserId); //
+            await _dislikeRepo.UndoDislike(userId, likedUserId); 
 
-            // user already liked likedUser
-            var existingLike = await _likeRepo.GetByUsers(userId, likedUserId); //
-            if (existingLike != null) return; //[cite: 6]
+            var existingLike = await _likeRepo.GetByUsers(userId, likedUserId); 
+            if (existingLike != null) return; 
 
-            // likedUser liked user previously
-            var likedCurrentUser = await _likeRepo.GetByUsers(likedUserId, userId); //[cite: 6]
-            bool isMutual = false; //[cite: 6]
+            var likedCurrentUser = await _likeRepo.GetByUsers(likedUserId, userId); 
+            bool isMutual = false;
 
-            // likedUser's like updated if needed
-            if (likedCurrentUser != null) //[cite: 6]
+            if (likedCurrentUser != null) 
             {
-                likedCurrentUser.Mutual = true; //[cite: 6]
-                await _likeRepo.AddOrUpdateAsync(likedCurrentUser); //[cite: 6]
-                isMutual = true; //[cite: 6]
+                likedCurrentUser.Mutual = true; 
+                await _likeRepo.AddOrUpdateAsync(likedCurrentUser); 
+                isMutual = true; 
             }
 
-            // user like
             var like = new Like
             {
                 UserId = userId,
                 LikedUserId = likedUserId,
                 Mutual = isMutual,
                 CreatedAt = DateTime.UtcNow
-            }; //[cite: 6]
-            await _likeRepo.AddOrUpdateAsync(like); //[cite: 6]
+            }; 
+            await _likeRepo.AddOrUpdateAsync(like); 
 
             if (isMutual)
             {
@@ -58,16 +53,11 @@ namespace Backend.Domain.Services
 
                 if (currentUser != null && matchedUser != null)
                 {
-                    // A Task.Run segítségével a háttérben küldjük el az emaileket,
-                    // így a felhasználó kérése nem akad meg és gyors válasz érkezik a Frontendnek.
-
-                    // 1. Értesítés a most like-oló felhasználónak
                     _ = Task.Run(async () => await _emailService.SendMatchNotificationAsync(
                         currentUser.Email, 
                         currentUser.FullName, 
                         matchedUser.FullName));
 
-                    // 2. Értesítés a korábban like-oló másik felhasználónak
                     _ = Task.Run(async () => await _emailService.SendMatchNotificationAsync(
                         matchedUser.Email, 
                         matchedUser.FullName, 
@@ -77,10 +67,8 @@ namespace Backend.Domain.Services
         }
         public async Task DislikeUser(string userId, string dislikedUserId)
         {
-            //user already disliked dislikedUser
             var existingDislike = await _dislikeRepo.GetByUsers(userId, dislikedUserId);
             if (existingDislike != null) return;
-            //user dislike
             var dislike = new Dislike
             {
                 UserId = userId,
@@ -89,7 +77,6 @@ namespace Backend.Domain.Services
             };
             await _dislikeRepo.AddOrUpdateAsync(dislike);
 
-            // A like és a dislike kölcsönösen kizárják egymást.
             await _likeRepo.UndoLike(userId, dislikedUserId);
         }
 

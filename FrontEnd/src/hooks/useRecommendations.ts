@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { socialService } from '../services/socialService';
-import { Profile } from '../intefaces/iProfile';
+import {Profile} from "../interfaces/iProfile";
 
 export const useRecommendations = () => {
     const [profiles, setProfiles] = useState<Profile[] | null>(null);
