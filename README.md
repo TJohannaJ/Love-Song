@@ -7,7 +7,7 @@ Zenehallgatás alapú társkereső, fullstack webalkalmazás React és .NET alap
 ### Előzetes követelmények
 
 - **.NET SDK 9** és **Rider** (vagy Visual Studio) a szerveroldalhoz.
-- **Node.js** (az `npm`-hez) a kliensoldalhoz (npm: '11.19.1', node: '24.22.3'verziókkal biztosan működik).
+- **Node.js** (az `npm`-hez) a kliensoldalhoz (npm: '11.19.1', node: '24.22.3' verziókkal biztosan működik).
 - **Docker** az Essentia mikroszolgáltatáshoz.
 - **Microsoft SQL Server 2022** (vagy konténerizált változata). A repóban lévő alapértelmezett kapcsolat egy privát Azure adatbázisra mutat, amit nem érsz el, szóval használj helyi SQL Servert.
 - **Spotify**, **Groq**, **Resend** és **Azure Blob Storage** fiókok és API kulcsok a teljes funkcionalitáshoz.
