@@ -6,32 +6,55 @@ Zenehallgatás alapú társkereső, fullstack webalkalmazás React és .NET alap
 
 ### Előzetes követelmények
 
-Az alkalmazás futtatásához szükséges(ek) a Rider (vagy Visual Studio és Visual Studio Code) alkalmazás(ok). 
-Az adatbázis elindításához az 
+- **.NET SDK 9** és **Rider** (vagy Visual Studio) a szerveroldalhoz.
+- **Node.js** (az `npm`-hez) a kliensoldalhoz (npm: '11.19.1', node: '24.22.3'verziókkal biztosan működik).
+- **Docker** az Essentia mikroszolgáltatáshoz.
+- **Microsoft SQL Server 2022** (vagy konténerizált változata). A repóban lévő alapértelmezett kapcsolat egy privát Azure adatbázisra mutat, amit nem érsz el, szóval használj helyi SQL Servert.
+- **Spotify**, **Groq**, **Resend** és **Azure Blob Storage** fiókok és API kulcsok a teljes funkcionalitáshoz.
 
-A Backend/WebApi/appsettings.json fájl kitöltése, és az ehhez szükséges 
-  1. Spotify ClientID és ClientSecret szerzése, kitöltése
-  2. A ConnectionStrings TestConnection és DefaultConnection jelszavainak megadása
-  3. JWT Secret kitalálása
-  4. Resend API kulcs szerzése, kitöltése
-  5. Groq API kulcs szerzése, kitöltése
+### 1. Konfiguráció kitöltése (`appsettings.json`)
+
+Nyisd meg a `BackEnd/WebApi/appsettings.json` fájlt. Minden érték `insert_your_..._here` helyőrzővel van kitöltve, ezeket ki **kell** cserélni, különben a backend nem indul el. Az adatbázis-kapcsolat az, ami az indulást blokkolja.
+
+- `ConnectionStrings:DefaultConnection` – a saját SQL Serveredre mutasson.
+- `JWT:Secret` – tetszőleges hosszú, véletlenszerű karakterlánc.
+- `Spotify`, `Groq`, `Resend`, `AzureBlobStorage` – saját kulcsaid (bejelentkezés, zenék, AI, e-mail, képek).
+Helyi, Dockerben futó SQL Serverhez a `DefaultConnection` legyen:
+
+```
+Server=localhost,1433;Database=lovesong-db;User Id=sa;Password=YourStrong!Pass1;TrustServerCertificate=True;Encrypt=False;MultipleActiveResultSets=true;
+```
 
 ### Az adatbázis elindítása
 
-1. ```sudo docker start sqlserver```
+Hozz létre egy új SQL Server konténert:
+```bash
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=YourStrong!Pass1" \
+  -p 1433:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:2022-latest
+```
+Ha már van `sqlserver` nevű konténered, nem kell újat létrehozni, csak indítsd el: `docker start sqlserver`.
 
 ### Az Essentia mikroszolgáltatás elindítása
 
-1. Egy terminált nyissunk meg az ./EssentiaService mappából.
-2. Buildeljük a következő paranccsal: ```sudo docker build -t essentia-service .```
-3. Futtassuk a következő paranccsal: ```sudo docker run -p 5000:5000 essentia-service```
+Nyiss egy terminált az EssentiaService mappából és futtasd a következőt:
+```bash
+docker build -t essentia-service .
+docker run -p 5000:5000 essentia-service
+```
 
 ### A szerveroldali alkalmazás indítása
 
-A Rider
+Nyisd meg a `BackEnd/BackEnd.slnx` fájlt Riderben, és futtasd a `WebApi` projektet. Vagy a `BackEnd/WebApi` mappából:
+```bash
+dotnet run
+```
+A `https://127.0.0.1:7160` címen fut. A Swagger a `https://127.0.0.1:7160/swagger` címen érhető el.
 
 ### A kliensoldali alkalmazás elindítása
 
-1. Egy terminált nyissunk meg az ./Frontend mappából.
-2. Első indításkor: ```npm install```
-3. A futtatás: ```npm run start```
+Nyiss egy terminált a `FrontEnd` mappából és futtasd a következő parancsokat:
+```bash
+npm install
+npm run start
+```
+A `https://localhost:5175` címen nyitható meg.
