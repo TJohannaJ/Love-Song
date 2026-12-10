@@ -7,7 +7,14 @@ Zenehallgatás alapú társkereső, fullstack webalkalmazás React és .NET alap
 ### Előzetes követelmények
 
 Az alkalmazás futtatásához szükséges(ek) a Rider (vagy Visual Studio és Visual Studio Code) alkalmazás(ok). 
-Az adatbázis elindításához az Microsft SQL Server 2022-re, vagy ennek konténerizál
+Az adatbázis elindításához az 
+
+A Backend/WebApi/appsettings.json fájl kitöltése, és az ehhez szükséges 
+  1. Spotify ClientID és ClientSecret szerzése, kitöltése
+  2. A ConnectionStrings TestConnection és DefaultConnection jelszavainak megadása
+  3. JWT Secret kitalálása
+  4. Resend API kulcs szerzése, kitöltése
+  5. Groq API kulcs szerzése, kitöltése
 
 ### Az adatbázis elindítása
 
